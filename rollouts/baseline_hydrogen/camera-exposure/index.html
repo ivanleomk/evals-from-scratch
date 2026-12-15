@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exposure Triangle Simulator — Aperture, Shutter Speed &amp; ISO</title>
+  <style>
+    :root {
+      --bg-app: #0b0d11;
+      --bg-panel: #131720;
+      --bg-card: #181d28;
+      --bg-elevated: #202636;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-amber: #f59e0b;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a78bfa;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 15% 10%, #151b29 0%, var(--bg-app) 60%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(56, 189, 248, 0.15));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scene-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .scene-select-wrap label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .scene-select {
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .scene-select option {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+    }
+
+    .btn-primary {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .btn-primary:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: rgba(16, 185, 129, 0.7);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Column: Viewfinder + Effects */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .viewfinder-shell {
+      background: #07090c;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .vf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .vf-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .vf-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vf-btn {
+      padding: 4px 9px;
+      font-size: 0.73rem;
+      border-radius: 7px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #050608;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Viewfinder HUD Overlay */
+    .vf-hud-corners {
+      pointer-events: none;
+      position: absolute;
+      inset: 14px;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: rgba(255, 255, 255, 0.42);
+      border-style: solid;
+    }
+
+    .vf-corner.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .vf-corner.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .vf-corner.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .vf-corner.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    .vf-focus-reticle {
+      pointer-events: none;
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 42px;
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+      opacity: 0.72;
+    }
+
+    .vf-focus-reticle::before,
+    .vf-focus-reticle::after {
+      content: "";
+      position: absolute;
+      background: rgba(16, 185, 129, 0.85);
+    }
+    .vf-focus-reticle::before {
+      left: 50%; top: -4px; width: 1px; height: 8px; transform: translateX(-50%);
+    }
+    .vf-focus-reticle::after {
+      top: 50%; left: -4px; height: 1px; width: 8px; transform: translateY(-50%);
+    }
+
+    .vf-histogram-box {
+      pointer-events: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 152px;
+      background: rgba(8, 10, 15, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px 7px 5px;
+      transition: opacity 0.2s ease;
+    }
+
+    .vf-histogram-box.hidden {
+      opacity: 0;
+    }
+
+    .vf-hist-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    #histCanvas {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    /* Bottom DSLR Info Strip inside Viewfinder */
+    .vf-bottom-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #0d1016;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .vf-readouts {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .vf-readout-item {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .vf-readout-item .tag {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .vf-readout-item .val {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .val-aperture { color: var(--accent-amber); }
+    .val-shutter { color: var(--accent-cyan); }
+    .val-iso { color: var(--accent-violet); }
+
+    .vf-ev-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    /* Loupe */
+    .loupe-overlay {
+      pointer-events: none;
+      position: absolute;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 5;
+      background: #000;
+    }
+
+    .loupe-overlay.visible {
+      display: block;
+    }
+
+    .loupe-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 3 Visual Effect Preview Cards */
+    .effects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .effects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .effect-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .effect-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .effect-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .effect-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .effect-preview-canvas {
+      width: 100%;
+      height: 54px;
+      border-radius: 8px;
+      background: #0b0e14;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: block;
+    }
+
+    .effect-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Right Column: EV Meter, Exposure Triangle, Sliders */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 15px 16px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    /* Live EV Meter */
+    .ev-summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ev-value-big {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .ev-status-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .ev-meter-track {
+      position: relative;
+      padding: 8px 6px 4px;
+      background: #0b0e14;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .ev-ticks {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 18px;
+      position: relative;
+      padding: 0 6px;
+    }
+
+    .ev-tick {
+      width: 1px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ev-tick.major {
+      height: 13px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .ev-tick.zero {
+      height: 16px;
+      background: var(--accent-emerald);
+    }
+
+    .ev-needle-track {
+      position: relative;
+      height: 14px;
+      margin: 4px 6px 2px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ev-fill-bar {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border-radius: 999px;
+      transition: left 0.14s ease, width 0.14s ease, background-color 0.14s ease;
+    }
+
+    .ev-needle {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      width: 4px;
+      border-radius: 3px;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+      transform: translateX(-50%);
+      transition: left 0.14s ease;
+    }
+
+    .ev-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      padding: 2px 3px 0;
+    }
+
+    .ev-labels span.center {
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+
+    .ev-math-row {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Exposure Triangle SVG */
+    .triangle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #triangleSvg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .tri-vertex {
+      cursor: pointer;
+    }
+
+    .tri-vertex circle {
+      transition: r 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .tri-vertex:hover circle {
+      stroke-width: 3px;
+    }
+
+    /* Control Cards */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 12px 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .control-card.highlight-aperture {
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+
+    .control-card.highlight-shutter {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+    }
+
+    .control-card.highlight-iso {
+      border-color: rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.2);
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .control-name-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .control-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .control-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .control-value-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: #2c354b;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .control-readout {
+      min-width: 78px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* Custom Range Slider */
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #0d1016;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--thumb-color, var(--accent-amber));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--thumb-color, var(--accent-amber));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+    }
+
+    .slider-aperture { --thumb-color: var(--accent-amber); }
+    .slider-shutter { --thumb-color: var(--accent-cyan); }
+    .slider-iso { --thumb-color: var(--accent-violet); }
+
+    .stop-ticks {
+      display: flex;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .stop-tick-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 2px 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: color 0.12s ease, background 0.12s ease;
+    }
+
+    .stop-tick-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .stop-tick-btn.active {
+      color: var(--text-primary);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Presets Row */
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .preset-chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .hint-banner {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
+      padding: 8px 11px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M12 3 L14.8 9.2 L21 12 L14.8 14.8 L12 21 L9.2 14.8 L3 12 L9.2 9.2 Z" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="#f1f5f9"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Camera Exposure Triangle Simulator</h1>
+          <p>Balance Aperture, Shutter Speed &amp; ISO — inspect EV, Depth of Field, Motion Blur &amp; Noise live</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="scene-select-wrap">
+          <label for="sceneSelect">Ambient Light</label>
+          <select id="sceneSelect" class="scene-select">
+            <option value="15">Bright Sunlight (EV 15)</option>
+            <option value="12" selected>Open Shade / Overcast (EV 12)</option>
+            <option value="10">Golden Hour (EV 10)</option>
+            <option value="8">Indoor Café (EV 8)</option>
+            <option value="5">Night Street (EV 5)</option>
+          </select>
+        </div>
+
+        <button id="reciprocityBtn" class="btn" title="When enabled, changing Aperture or Shutter automatically shifts the other to preserve current EV">
+          <span>⇄</span> Reciprocity Lock: <strong id="reciprocityState">OFF</strong>
+        </button>
+
+        <button id="autoBalanceBtn" class="btn btn-primary" title="Automatically adjust settings to hit 0.0 EV">
+          ⚖ Auto-Balance 0 EV
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Simulator Layout -->
+    <main class="main-grid">
+      <!-- Left: Live Viewfinder + Effect Strip -->
+      <section class="left-col">
+        <div class="viewfinder-shell">
+          <div class="vf-toolbar">
+            <div class="vf-status-pill">
+              <span class="rec-dot"></span>
+              <span id="vfSceneLabel">LIVE VIEW • OPEN SHADE (EV 12)</span>
+            </div>
+
+            <div class="vf-tools">
+              <button id="toggleMotionBtn" class="btn vf-btn active" title="Pause or resume subject movement">
+                ⏸ Motion: <span id="motionStateText">Live</span>
+              </button>
+              <button id="toggleLoupeBtn" class="btn vf-btn" title="Hover viewfinder with 2.5x detail magnifier">
+                🔍 2.5× Loupe
+              </button>
+              <button id="toggleZebraBtn" class="btn vf-btn" title="Highlight clipped bright pixels (>98%)">
+                🦓 Zebras
+              </button>
+              <button id="toggleHistBtn" class="btn vf-btn active" title="Show/hide live luminance histogram">
+                📊 Histogram
+              </button>
+            </div>
+          </div>
+
+          <div id="canvasStage" class="canvas-stage">
+            <canvas id="simCanvas" width="720" height="450"></canvas>
+
+            <div class="vf-hud-corners">
+              <span class="vf-corner tl"></span>
+              <span class="vf-corner tr"></span>
+              <span class="vf-corner bl"></span>
+              <span class="vf-corner br"></span>
+            </div>
+
+            <div class="vf-focus-reticle" title="Focus Plane (Midground)"></div>
+
+            <div id="histBox" class="vf-histogram-box">
+              <div class="vf-hist-label">
+                <span style="white-space:nowrap;">HISTOGRAM</span>
+                <span id="clipPctLabel">0% clip</span>
+              </div>
+              <canvas id="histCanvas" width="120" height="36"></canvas>
+            </div>
+
+            <div id="loupeOverlay" class="loupe-overlay">
+              <canvas id="loupeCanvas" width="148" height="148"></canvas>
+              <span class="loupe-tag">2.5× PIXEL LOUPE</span>
+            </div>
+          </div>
+
+          <div class="vf-bottom-bar">
+            <div class="vf-readouts">
+              <div class="vf-readout-item">
+                <span class="tag">AP</span>
+                <span id="hudAperture" class="val val-aperture">f/4</span>
+              </div>
+              <div class="vf-readout-item">
+                <span class="tag">SS</span>
+                <span id="hudShutter" class="val val-shutter">1/250s</span>
+              </div>
+              <div class="vf-readout-item">
+                <span class="tag">ISO</span>
+                <span id="hudIso" class="val val-iso">100</span>
+              </div>
+            </div>
+
+            <div id="hudEvBadge" class="vf-ev-badge">0.0 EV • BALANCED</div>
+          </div>
+        </div>
+
+        <!-- 3 Live Visual Previews of Trade-offs -->
+        <div class="effects-grid">
+          <div class="effect-card">
+            <div class="effect-header">
+              <span class="effect-title">Depth of Field</span>
+              <span id="dofBadge" class="effect-badge" style="color: var(--accent-amber);">Moderate</span>
+            </div>
+            <canvas id="dofPreviewCanvas" class="effect-preview-canvas" width="220" height="54"></canvas>
+            <p id="dofDesc" class="effect-desc">Balanced background separation while keeping the subject sharp.</p>
+          </div>
+
+          <div class="effect-card">
+            <div class="effect-header">
+              <span class="effect-title">Motion Blur</span>
+              <span id="motionBadge" class="effect-badge" style="color: var(--accent-cyan);">Crisp</span>
+            </div>
+            <canvas id="motionPreviewCanvas" class="effect-preview-canvas" width="220" height="54"></canvas>
+            <p id="motionDesc" class="effect-desc">Fast moving subjects are frozen cleanly with minimal wheel blur.</p>
+          </div>
+
+          <div class="effect-card">
+            <div class="effect-header">
+              <span class="effect-title">Sensor Noise</span>
+              <span id="noiseBadge" class="effect-badge" style="color: var(--accent-violet);">Clean</span>
+            </div>
+            <canvas id="noisePreviewCanvas" class="effect-preview-canvas" width="220" height="54"></canvas>
+            <p id="noiseDesc" class="effect-desc">Base ISO 100 yields maximum dynamic range and grain-free tones.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: EV Meter + Interactive Triangle + Controls -->
+      <aside class="right-col">
+        <!-- Live EV Meter Panel -->
+        <div class="panel">
+          <div class="panel-title-row">
+            <span class="panel-title">Live Exposure Value (EV) Meter</span>
+            <span id="cameraEvText" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);">Camera EV₁₀₀: 12</span>
+          </div>
+
+          <div class="ev-summary">
+            <span id="evBigValue" class="ev-value-big" style="color: var(--accent-emerald);">0.0 EV</span>
+            <span id="evStatusLabel" class="ev-status-text" style="color: var(--accent-emerald);">Optimal Exposure</span>
+          </div>
+
+          <div class="ev-meter-track">
+            <div id="evTicks" class="ev-ticks"></div>
+            <div class="ev-needle-track">
+              <div id="evFillBar" class="ev-fill-bar"></div>
+              <div id="evNeedle" class="ev-needle"></div>
+            </div>
+            <div class="ev-labels">
+              <span>-3</span>
+              <span>-2</span>
+              <span>-1</span>
+              <span class="center">0 EV</span>
+              <span>+1</span>
+              <span>+2</span>
+              <span>+3</span>
+            </div>
+          </div>
+
+          <div class="ev-math-row">
+            <span id="evEquation">Scene 12 EV − Camera 12 EV = 0 EV</span>
+            <span id="evAdvice" style="color: var(--text-primary);">Right on target</span>
+          </div>
+        </div>
+
+        <!-- Interactive Exposure Triangle Diagram -->
+        <div class="panel">
+          <div class="panel-title-row" style="margin-bottom: 4px;">
+            <span class="panel-title">Interactive Exposure Triangle</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Click vertex to focus control</span>
+          </div>
+
+          <div class="triangle-wrap">
+            <svg id="triangleSvg" viewBox="0 0 340 245" role="img" aria-label="Interactive Exposure Triangle">
+              <defs>
+                <linearGradient id="triFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+                  <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.22"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Outer Reference Triangle -->
+              <polygon points="170,28 48,214 292,214" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+              <!-- Center Spokes -->
+              <line x1="170" y1="152" x2="170" y2="28" stroke="rgba(245,158,11,0.28)" stroke-width="1.2"/>
+              <line x1="170" y1="152" x2="48" y2="214" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+              <line x1="170" y1="152" x2="292" y2="214" stroke="rgba(167,139,250,0.28)" stroke-width="1.2"/>
+
+              <!-- Dynamic Light Contribution Polygon -->
+              <polygon id="triDynamicPoly" points="170,80 95,190 245,190" fill="url(#triFillGrad)" stroke="#10b981" stroke-width="2.2" stroke-linejoin="round"/>
+
+              <!-- Edge Trade-off Labels -->
+              <text x="92" y="114" fill="#94a3b8" font-size="9.5" text-anchor="middle" transform="rotate(-56 92 114)">DoF ↔ Motion</text>
+              <text x="248" y="114" fill="#94a3b8" font-size="9.5" text-anchor="middle" transform="rotate(56 248 114)">DoF ↔ Noise</text>
+              <text x="170" y="232" fill="#94a3b8" font-size="9.5" text-anchor="middle">Motion ↔ Noise</text>
+
+              <!-- Center EV Hub -->
+              <circle cx="170" cy="152" r="24" fill="#10141d" stroke="#10b981" id="triCenterRing" stroke-width="2"/>
+              <text x="170" y="149" id="triCenterEv" fill="#10b981" font-family="monospace" font-size="11.5" font-weight="700" text-anchor="middle">0 EV</text>
+              <text x="170" y="162" fill="#94a3b8" font-size="8" text-anchor="middle">METER</text>
+
+              <!-- Vertex: Aperture (Top) -->
+              <g class="tri-vertex" data-target="aperture">
+                <circle cx="170" cy="28" r="18" fill="#181d28" stroke="#f59e0b" stroke-width="2"/>
+                <text x="170" y="31" id="triValAperture" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">f/4</text>
+                <text x="170" y="6" fill="#f1f5f9" font-size="10.5" font-weight="700" text-anchor="middle">APERTURE (DoF)</text>
+              </g>
+
+              <!-- Vertex: Shutter (Bottom-Left) -->
+              <g class="tri-vertex" data-target="shutter">
+                <circle cx="48" cy="214" r="20" fill="#181d28" stroke="#38bdf8" stroke-width="2"/>
+                <text x="48" y="217" id="triValShutter" fill="#38bdf8" font-family="monospace" font-size="9.5" font-weight="700" text-anchor="middle">1/250</text>
+                <text x="48" y="242" fill="#f1f5f9" font-size="10" font-weight="700" text-anchor="middle">SHUTTER (Motion)</text>
+              </g>
+
+              <!-- Vertex: ISO (Bottom-Right) -->
+              <g class="tri-vertex" data-target="iso">
+                <circle cx="292" cy="214" r="20" fill="#181d28" stroke="#a78bfa" stroke-width="2"/>
+                <text x="292" y="217" id="triValIso" fill="#a78bfa" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">100</text>
+                <text x="292" y="242" fill="#f1f5f9" font-size="10" font-weight="700" text-anchor="middle">ISO (Noise)</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tactile Camera Controls -->
+        <div class="controls-stack">
+          <!-- Aperture Control -->
+          <div id="cardAperture" class="control-card">
+            <div class="control-top">
+              <div class="control-name-group">
+                <div class="control-icon-box" title="Live Aperture Iris Diaphragm">
+                  <svg id="irisSvg" width="24" height="24" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" fill="#0b0e14" stroke="#f59e0b" stroke-width="1.5"/>
+                    <circle id="irisHole" cx="12" cy="12" r="5" fill="#fbbf24" fill-opacity="0.28" stroke="#fbbf24" stroke-width="1.2"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="control-name" style="color: var(--accent-amber);">Aperture</div>
+                  <div class="control-sub">Controls light opening &amp; Depth of Field</div>
+                </div>
+              </div>
+
+              <div class="control-value-group">
+                <button id="apMinus" class="step-btn" title="Open 1 stop (more light, shallower DoF)">−</button>
+                <span id="apReadout" class="control-readout" style="color: var(--accent-amber);">f/4</span>
+                <button id="apPlus" class="step-btn" title="Stop down 1 stop (less light, deeper DoF)">+</button>
+              </div>
+            </div>
+
+            <div class="slider-wrap">
+              <input id="apSlider" class="slider-aperture" type="range" min="0" max="7" step="1" value="3" aria-label="Aperture f-stop"/>
+              <div id="apTicks" class="stop-ticks"></div>
+            </div>
+          </div>
+
+          <!-- Shutter Speed Control -->
+          <div id="cardShutter" class="control-card">
+            <div class="control-top">
+              <div class="control-name-group">
+                <div class="control-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="13" r="8" stroke="#38bdf8" stroke-width="1.6"/>
+                    <path d="M12 13 L15.5 9.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M9.5 3h5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="control-name" style="color: var(--accent-cyan);">Shutter Speed</div>
+                  <div class="control-sub">Controls exposure duration &amp; Motion Blur</div>
+                </div>
+              </div>
+
+              <div class="control-value-group">
+                <button id="ssMinus" class="step-btn" title="Faster shutter (less light, freezes motion)">−</button>
+                <span id="ssReadout" class="control-readout" style="color: var(--accent-cyan);">1/250s</span>
+                <button id="ssPlus" class="step-btn" title="Slower shutter (more light, motion blur)">+</button>
+              </div>
+            </div>
+
+            <div class="slider-wrap">
+              <input id="ssSlider" class="slider-shutter" type="range" min="0" max="7" step="1" value="3" aria-label="Shutter Speed"/>
+              <div id="ssTicks" class="stop-ticks"></div>
+            </div>
+          </div>
+
+          <!-- ISO Control -->
+          <div id="cardIso" class="control-card">
+            <div class="control-top">
+              <div class="control-name-group">
+                <div class="control-icon-box">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="5" width="16" height="14" rx="2" stroke="#a78bfa" stroke-width="1.6"/>
+                    <path d="M8 9h8v6H8z" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="control-name" style="color: var(--accent-violet);">ISO Sensitivity</div>
+                  <div class="control-sub">Controls sensor gain &amp; Digital Noise</div>
+                </div>
+              </div>
+
+              <div class="control-value-group">
+                <button id="isoMinus" class="step-btn" title="Lower ISO (less gain, cleaner image)">−</button>
+                <span id="isoReadout" class="control-readout" style="color: var(--accent-violet);">100</span>
+                <button id="isoPlus" class="step-btn" title="Higher ISO (more gain, more noise)">+</button>
+              </div>
+            </div>
+
+            <div class="slider-wrap">
+              <input id="isoSlider" class="slider-iso" type="range" min="0" max="6" step="1" value="0" aria-label="ISO Sensitivity"/>
+              <div id="isoTicks" class="stop-ticks"></div>
+            </div>
+          </div>
+
+          <!-- Creative Presets -->
+          <div class="presets-row">
+            <button class="preset-chip" data-preset="portrait">✨ Shallow Bokeh (f/1.4)</button>
+            <button class="preset-chip" data-preset="action">⚡ Action Freeze (1/2000s)</button>
+            <button class="preset-chip" data-preset="pan">🌊 Motion Trail (1/15s)</button>
+            <button class="preset-chip" data-preset="deep">🏔 Deep Sharpness (f/16)</button>
+            <button class="preset-chip" data-preset="noisy">🌙 High-ISO Low Light</button>
+          </div>
+
+          <div id="educationalHint" class="hint-banner">
+            <strong>Tip:</strong> Try turning on <strong>Reciprocity Lock</strong> and sliding Aperture to <strong>f/1.4</strong> — notice how Shutter Speed speeds up automatically to keep the EV meter at <strong>0.0 EV</strong> while turning the background into creamy bokeh!
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. Photographic Stops & Exact APEX Math
+      // =========================================================
+      const APERTURES = [
+        { label: "f/1.4", short: "1.4", f: 1.4, av: 1 },
+        { label: "f/2",   short: "2",   f: 2.0, av: 2 },
+        { label: "f/2.8", short: "2.8", f: 2.8, av: 3 },
+        { label: "f/4",   short: "4",   f: 4.0, av: 4 },
+        { label: "f/5.6", short: "5.6", f: 5.6, av: 5 },
+        { label: "f/8",   short: "8",   f: 8.0, av: 6 },
+        { label: "f/11",  short: "11",  f: 11,  av: 7 },
+        { label: "f/16",  short: "16",  f: 16,  av: 8 },
+      ];
+
+      const SHUTTERS = [
+        { label: "1/2000s", short: "1/2000", sec: 1 / 2000, tv: 11 },
+        { label: "1/1000s", short: "1/1000", sec: 1 / 1000, tv: 10 },
+        { label: "1/500s",  short: "1/500",  sec: 1 / 500,  tv: 9 },
+        { label: "1/250s",  short: "1/250",  sec: 1 / 250,  tv: 8 },
+        { label: "1/125s",  short: "1/125",  sec: 1 / 125,  tv: 7 },
+        { label: "1/60s",   short: "1/60",   sec: 1 / 60,   tv: 6 },
+        { label: "1/30s",   short: "1/30",   sec: 1 / 30,   tv: 5 },
+        { label: "1/15s",   short: "1/15",   sec: 1 / 15,   tv: 4 },
+      ];
+
+      const ISOS = [
+        { label: "100",  val: 100,  sv: 0 },
+        { label: "200",  val: 200,  sv: 1 },
+        { label: "400",  val: 400,  sv: 2 },
+        { label: "800",  val: 800,  sv: 3 },
+        { label: "1600", val: 1600, sv: 4 },
+        { label: "3200", val: 3200, sv: 5 },
+        { label: "6400", val: 6400, sv: 6 },
+      ];
+
+      const SCENES = {
+        15: {
+          name: "BRIGHT SUNLIGHT",
+          skyTop: "#1d6fd6",
+          skyBottom: "#8ad4ff",
+          sunColor: "#fff8d6",
+          hillFar: "#386890",
+          hillMid: "#2d5c48",
+          roadTop: "#656d78",
+          roadBot: "#424852",
+          lampGlow: 0.12,
+          stars: 0,
+          bokehAlpha: 0.45,
+          bokehPalette: ["#fff7cc", "#bfe9ff", "#ffd6a5"],
+        },
+        12: {
+          name: "OPEN SHADE",
+          skyTop: "#365678",
+          skyBottom: "#9db7cf",
+          sunColor: "#eef6ff",
+          hillFar: "#354e66",
+          hillMid: "#2b4a42",
+          roadTop: "#565e69",
+          roadBot: "#373d46",
+          lampGlow: 0.35,
+          stars: 0,
+          bokehAlpha: 0.65,
+          bokehPalette: ["#ffe4a3", "#a8e6ff", "#ffd1dc", "#fff4cc"],
+        },
+        10: {
+          name: "GOLDEN HOUR",
+          skyTop: "#3d2c5e",
+          skyBottom: "#f59e56",
+          sunColor: "#ffcf6e",
+          hillFar: "#4c3554",
+          hillMid: "#3c2f3b",
+          roadTop: "#5c4a52",
+          roadBot: "#362b33",
+          lampGlow: 0.7,
+          stars: 0.15,
+          bokehAlpha: 0.85,
+          bokehPalette: ["#ffb703", "#fb8500", "#ffd166", "#ff758f"],
+        },
+        8: {
+          name: "INDOOR CAFÉ",
+          skyTop: "#1e293b",
+          skyBottom: "#475569",
+          sunColor: "#cbd5e1",
+          hillFar: "#253143",
+          hillMid: "#1e2c30",
+          roadTop: "#4b4643",
+          roadBot: "#2d2a28",
+          lampGlow: 0.9,
+          stars: 0.35,
+          bokehAlpha: 0.92,
+          bokehPalette: ["#ffb703", "#ffd166", "#fb8500", "#fde68a"],
+        },
+        5: {
+          name: "NIGHT STREET",
+          skyTop: "#070b14",
+          skyBottom: "#17233c",
+          sunColor: "#dce8ff",
+          hillFar: "#101726",
+          hillMid: "#0d161c",
+          roadTop: "#2c3340",
+          roadBot: "#181d26",
+          lampGlow: 1.0,
+          stars: 1.0,
+          bokehAlpha: 1.0,
+          bokehPalette: ["#fbbf24", "#38bdf8", "#f43f5e", "#fde047", "#34d399"],
+        },
+      };
+
+      const state = {
+        apIdx: 3,   // f/4
+        ssIdx: 3,   // 1/250s
+        isoIdx: 0,  // ISO 100
+        sceneEV: 12,
+        reciprocityLock: false,
+        motionPlaying: true,
+        loupeActive: false,
+        zebrasActive: false,
+        histVisible: true,
+        mouseX: 0.5,
+        mouseY: 0.5,
+        mouseInside: false,
+        simTime: 0,
+        lastFrameTs: performance.now(),
+      };
+
+      // =========================================================
+      // 2. DOM References
+      // =========================================================
+      const simCanvas = document.getElementById("simCanvas");
+      const simCtx = simCanvas.getContext("2d", { willReadFrequently: true });
+      const histCanvas = document.getElementById("histCanvas");
+      const histCtx = histCanvas.getContext("2d");
+      const loupeCanvas = document.getElementById("loupeCanvas");
+      const loupeCtx = loupeCanvas.getContext("2d");
+
+      const dofPreviewCanvas = document.getElementById("dofPreviewCanvas");
+      const motionPreviewCanvas = document.getElementById("motionPreviewCanvas");
+      const noisePreviewCanvas = document.getElementById("noisePreviewCanvas");
+
+      const apSlider = document.getElementById("apSlider");
+      const ssSlider = document.getElementById("ssSlider");
+      const isoSlider = document.getElementById("isoSlider");
+      const sceneSelect = document.getElementById("sceneSelect");
+
+      const apMinus = document.getElementById("apMinus");
+      const apPlus = document.getElementById("apPlus");
+      const ssMinus = document.getElementById("ssMinus");
+      const ssPlus = document.getElementById("ssPlus");
+      const isoMinus = document.getElementById("isoMinus");
+      const isoPlus = document.getElementById("isoPlus");
+
+      const reciprocityBtn = document.getElementById("reciprocityBtn");
+      const reciprocityState = document.getElementById("reciprocityState");
+      const autoBalanceBtn = document.getElementById("autoBalanceBtn");
+
+      const toggleMotionBtn = document.getElementById("toggleMotionBtn");
+      const motionStateText = document.getElementById("motionStateText");
+      const toggleLoupeBtn = document.getElementById("toggleLoupeBtn");
+      const toggleZebraBtn = document.getElementById("toggleZebraBtn");
+      const toggleHistBtn = document.getElementById("toggleHistBtn");
+      const histBox = document.getElementById("histBox");
+      const clipPctLabel = document.getElementById("clipPctLabel");
+      const loupeOverlay = document.getElementById("loupeOverlay");
+      const canvasStage = document.getElementById("canvasStage");
+
+      // =========================================================
+      // 3. Offscreen Buffers, LUT & Noise Pool
+      // =========================================================
+      const W = simCanvas.width;   // 720
+      const H = simCanvas.height;  // 450
+
+      const composeCanvas = document.createElement("canvas");
+      composeCanvas.width = W;
+      composeCanvas.height = H;
+      const composeCtx = composeCanvas.getContext("2d", { willReadFrequently: true });
+
+      const bgCanvas = document.createElement("canvas");
+      bgCanvas.width = W;
+      bgCanvas.height = H;
+      const bgCtx = bgCanvas.getContext("2d");
+
+      const fgCanvas = document.createElement("canvas");
+      fgCanvas.width = W;
+      fgCanvas.height = H;
+      const fgCtx = fgCanvas.getContext("2d");
+
+      // Precomputed bokeh orb coordinates in far background
+      const BOKEH_LIGHTS = [
+        { x: 0.08, y: 0.41, r: 7, c: 0 },
+        { x: 0.14, y: 0.37, r: 9, c: 1 },
+        { x: 0.19, y: 0.44, r: 6, c: 2 },
+        { x: 0.25, y: 0.39, r: 8, c: 3 % 3 },
+        { x: 0.31, y: 0.43, r: 5, c: 0 },
+        { x: 0.38, y: 0.38, r: 10, c: 1 },
+        { x: 0.62, y: 0.37, r: 8, c: 2 },
+        { x: 0.69, y: 0.42, r: 11, c: 0 },
+        { x: 0.76, y: 0.36, r: 6, c: 1 },
+        { x: 0.83, y: 0.40, r: 9, c: 2 },
+        { x: 0.89, y: 0.35, r: 7, c: 0 },
+        { x: 0.94, y: 0.43, r: 8, c: 1 },
+      ];
+
+      // Precomputed star coordinates
+      const STARS = Array.from({ length: 48 }, (_, i) => ({
+        x: ((i * 197 + 41) % 700) + 10,
+        y: ((i * 89 + 17) % 190) + 10,
+        r: (i % 3 === 0) ? 1.5 : 1.0,
+        a: 0.4 + ((i * 31) % 60) / 100,
+      }));
+
+      // Fast pre-generated Gaussian-like sensor noise pool
+      const NOISE_LEN = 65536;
+      const lumaNoisePool = new Float32Array(NOISE_LEN);
+      const chromaNoisePool = new Float32Array(NOISE_LEN);
+      for (let i = 0; i < NOISE_LEN; i++) {
+        // Box-Muller-ish sum of 3 uniforms for natural bell curve [-1.5, 1.5]
+        const u1 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
+        const u2 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
+        lumaNoisePool[i] = u1 * 2.2;
+        chromaNoisePool[i] = u2 * 2.0;
+      }
+
+      // 256-entry Exposure LUT
+      const expLUT = new Uint8Array(256);
+      let cachedExposureOffset = null;
+
+      function updateExposureLUT(exposureOffset) {
+        if (cachedExposureOffset === exposureOffset) return;
+        cachedExposureOffset = exposureOffset;
+        const gain = Math.pow(2, exposureOffset);
+        for (let i = 0; i < 256; i++) {
+          const lin = Math.pow(i / 255, 2.2);
+          const exposed = lin * gain;
+          // Linear midtones + smooth highlight rolloff
+          let outLin;
+          if (exposed <= 0.72) {
+            outLin = exposed;
+          } else {
+            outLin = 0.72 + 0.28 * (1 - Math.exp(-(exposed - 0.72) * 3.6));
+          }
+          const srgb = Math.pow(Math.min(1, Math.max(0, outLin)), 1 / 2.2);
+          expLUT[i] = Math.min(255, Math.max(0, Math.round(srgb * 255)));
+        }
+      }
+
+      // =========================================================
+      // 4. Core Calculation Helpers
+      // =========================================================
+      function getExposureMetrics() {
+        const ap = APERTURES[state.apIdx];
+        const ss = SHUTTERS[state.ssIdx];
+        const iso = ISOS[state.isoIdx];
+
+        const cameraEV100 = ap.av + ss.tv - iso.sv;
+        const exposureOffset = state.sceneEV - cameraEV100;
+        return { ap, ss, iso, cameraEV100, exposureOffset };
+      }
+
+      function getBlurAndNoiseParams() {
+        const { ap, ss, iso } = getExposureMetrics();
+        // Aperture blur: f/1.4 (idx 0) -> max bokeh; f/16 (idx 7) -> 0 blur
+        const dofNorm = (7 - state.apIdx) / 7; // 1.0 at f/1.4, 0.0 at f/16
+        const bgBlurPx = Math.pow(dofNorm, 1.55) * 16;
+        const fgBlurPx = Math.pow(dofNorm, 1.45) * 12;
+
+        // Motion blur span in pixels for cyclist & spinner
+        // 1/2000s -> ~0.35px, 1/15s -> ~48px
+        const motionPx = ss.sec * 760;
+        const motionSamples = Math.min(18, Math.max(1, Math.round(1 + motionPx / 2.6)));
+
+        // Sensor noise amplitude in 8-bit RGB units
+        // ISO 100 -> minimal (0.8), ISO 6400 -> strong gritty grain (~30)
+        const isoGain = iso.val / 100;
+        const noiseLumaAmp = iso.val === 100 ? 0.6 : Math.pow(isoGain, 0.74) * 2.55;
+        const noiseChromaAmp = iso.val <= 200 ? 0.2 : Math.pow(isoGain, 0.72) * 1.45;
+
+        return { dofNorm, bgBlurPx, fgBlurPx, motionPx, motionSamples, noiseLumaAmp, noiseChromaAmp };
+      }
+
+      // =========================================================
+      // 5. Scene Layer Drawing (Background, Focus Plane, Foreground)
+      // =========================================================
+      function rebuildStaticLayers() {
+        const sc = SCENES[state.sceneEV];
+
+        // --- Far Background Layer ---
+        bgCtx.clearRect(0, 0, W, H);
+        const skyGrad = bgCtx.createLinearGradient(0, 0, 0, H * 0.65);
+        skyGrad.addColorStop(0, sc.skyTop);
+        skyGrad.addColorStop(1, sc.skyBottom);
+        bgCtx.fillStyle = skyGrad;
+        bgCtx.fillRect(0, 0, W, H * 0.65);
+
+        // Stars in evening/night
+        if (sc.stars > 0) {
+          for (const st of STARS) {
+            bgCtx.fillStyle = `rgba(255, 255, 255, ${st.a * sc.stars})`;
+            bgCtx.beginPath();
+            bgCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+        }
+
+        // Sun / Moon orb
+        const orbX = W * 0.76;
+        const orbY = H * 0.21;
+        const orbGlow = bgCtx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 74);
+        orbGlow.addColorStop(0, sc.sunColor);
+        orbGlow.addColorStop(0.25, sc.sunColor + "88");
+        orbGlow.addColorStop(1, "rgba(255,255,255,0)");
+        bgCtx.fillStyle = orbGlow;
+        bgCtx.beginPath();
+        bgCtx.arc(orbX, orbY, 74, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        // Far mountains
+        bgCtx.fillStyle = sc.hillFar;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, H * 0.56);
+        bgCtx.lineTo(95, H * 0.34);
+        bgCtx.lineTo(195, H * 0.45);
+        bgCtx.lineTo(320, H * 0.30);
+        bgCtx.lineTo(445, H * 0.46);
+        bgCtx.lineTo(575, H * 0.33);
+        bgCtx.lineTo(720, H * 0.44);
+        bgCtx.lineTo(720, H * 0.66);
+        bgCtx.lineTo(0, H * 0.66);
+        bgCtx.closePath();
+        bgCtx.fill();
+
+        // Mid-far rolling hills + distant treeline
+        bgCtx.fillStyle = sc.hillMid;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, H * 0.56);
+        bgCtx.quadraticCurveTo(180, H * 0.43, 360, H * 0.52);
+        bgCtx.quadraticCurveTo(540, H * 0.60, 720, H * 0.48);
+        bgCtx.lineTo(720, H * 0.68);
+        bgCtx.lineTo(0, H * 0.68);
+        bgCtx.closePath();
+        bgCtx.fill();
+
+        // Distant town silhouettes / café roofline
+        bgCtx.fillStyle = "rgba(10, 14, 22, 0.45)";
+        const buildings = [
+          [40, 210, 38, 65], [84, 195, 44, 80], [134, 218, 30, 57],
+          [490, 200, 42, 75], [538, 186, 48, 89], [592, 208, 36, 67], [634, 196, 52, 79]
+        ];
+        for (const [bx, by, bw, bh] of buildings) {
+          bgCtx.fillRect(bx, by, bw, bh);
+        }
+
+        // Distant lights (when stopped down they look like crisp tiny lamps; when wide open they become huge bokeh discs)
+        for (const bl of BOKEH_LIGHTS) {
+          const lx = bl.x * W;
+          const ly = bl.y * H;
+          const col = sc.bokehPalette[bl.c % sc.bokehPalette.length];
+          bgCtx.fillStyle = col;
+          bgCtx.globalAlpha = sc.bokehAlpha;
+          bgCtx.beginPath();
+          bgCtx.arc(lx, ly, bl.r * 0.55, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        bgCtx.globalAlpha = 1;
+
+        // --- Near Foreground Framing Layer (edges) ---
+        fgCtx.clearRect(0, 0, W, H);
+        // Bottom-left foliage cluster
+        const leafColors = ["#1b3a2b", "#244c38", "#152d22"];
+        const leavesBL = [
+          [22, 430, 42, 18, -0.45, 0],
+          [56, 442, 38, 15, -0.2, 1],
+          [10, 395, 34, 14, -0.7, 2],
+          [82, 448, 30, 12, -0.1, 0],
+        ];
+        for (const [lx, ly, rx, ry, rot, ci] of leavesBL) {
+          fgCtx.save();
+          fgCtx.translate(lx, ly);
+          fgCtx.rotate(rot);
+          fgCtx.fillStyle = leafColors[ci];
+          fgCtx.beginPath();
+          fgCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          fgCtx.fill();
+          fgCtx.strokeStyle = "rgba(255,255,255,0.12)";
+          fgCtx.lineWidth = 1;
+          fgCtx.beginPath();
+          fgCtx.moveTo(-rx * 0.75, 0);
+          fgCtx.lineTo(rx * 0.75, 0);
+          fgCtx.stroke();
+          fgCtx.restore();
+        }
+
+        // Top-right overhanging branch leaves
+        const leavesTR = [
+          [695, 22, 46, 17, 0.45, 0],
+          [654, 14, 38, 14, 0.25, 1],
+          [710, 58, 34, 13, 0.85, 2],
+        ];
+        for (const [lx, ly, rx, ry, rot, ci] of leavesTR) {
+          fgCtx.save();
+          fgCtx.translate(lx, ly);
+          fgCtx.rotate(rot);
+          fgCtx.fillStyle = leafColors[ci];
+          fgCtx.beginPath();
+          fgCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          fgCtx.fill();
+          fgCtx.restore();
+        }
+      }
+
+      function drawBokehDiscs(ctx, bgBlurPx, sc) {
+        if (bgBlurPx < 1.2) return;
+        const t = Math.min(1, bgBlurPx / 16);
+        for (const bl of BOKEH_LIGHTS) {
+          const lx = bl.x * W;
+          const ly = bl.y * H;
+          const radius = bl.r * 0.55 + t * (bl.r * 2.2);
+          const col = sc.bokehPalette[bl.c % sc.bokehPalette.length];
+
+          ctx.save();
+          ctx.globalAlpha = sc.bokehAlpha * (0.28 + 0.35 * t);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle bright aperture ring characteristic of fast lenses
+          ctx.globalAlpha = sc.bokehAlpha * 0.35 * t;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(lx, ly, radius * 0.94, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawFocusPlaneStatic(ctx, sc) {
+        // Stone bridge promenade floor
+        const roadGrad = ctx.createLinearGradient(0, H * 0.62, 0, H);
+        roadGrad.addColorStop(0, sc.roadTop);
+        roadGrad.addColorStop(1, sc.roadBot);
+        ctx.fillStyle = roadGrad;
+        ctx.fillRect(0, H * 0.62, W, H * 0.38);
+
+        // Crisp cobblestone / paving lines on focus plane
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        for (let y = Math.round(H * 0.64); y < H; y += 26) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+        for (let x = 20; x < W; x += 64) {
+          ctx.beginPath();
+          ctx.moveTo(x, H * 0.62);
+          ctx.lineTo(x - 36, H);
+          ctx.stroke();
+        }
+
+        // Promenade Stone Balustrade / Railing
+        ctx.fillStyle = "#2b323f";
+        ctx.fillRect(0, H * 0.57, W, 11);
+        ctx.fillStyle = "#3a4354";
+        ctx.fillRect(0, H * 0.56, W, 5);
+        for (let x = 24; x < W; x += 48) {
+          ctx.fillStyle = "#252b36";
+          ctx.fillRect(x, H * 0.585, 10, 26);
+        }
+
+        // Classic Cast-Iron Streetlamp (Left-Center, in Focus)
+        const lampX = 165;
+        ctx.fillStyle = "#171c26";
+        ctx.fillRect(lampX - 5, 130, 10, 165);
+        ctx.fillRect(lampX - 11, 265, 22, 30);
+
+        // Lamp lantern head
+        ctx.fillStyle = "#1d2330";
+        ctx.beginPath();
+        ctx.moveTo(lampX - 16, 132);
+        ctx.lineTo(lampX + 16, 132);
+        ctx.lineTo(lampX + 11, 106);
+        ctx.lineTo(lampX - 11, 106);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm lantern light
+        const lg = sc.lampGlow;
+        const glowGrad = ctx.createRadialGradient(lampX, 118, 4, lampX, 118, 66);
+        glowGrad.addColorStop(0, `rgba(255, 225, 130, ${0.95 * lg})`);
+        glowGrad.addColorStop(0.35, `rgba(251, 191, 36, ${0.42 * lg})`);
+        glowGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(lampX, 118, 66, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 240, 175, ${0.45 + 0.55 * lg})`;
+        ctx.fillRect(lampX - 9, 110, 18, 19);
+
+        // Crisp Focus Anchor Signpost (Right-Center, sharp reference for DoF)
+        const signX = 540;
+        ctx.fillStyle = "#1c222e";
+        ctx.fillRect(signX - 3, 215, 6, 80);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(signX - 48, 196, 96, 36, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 9.5px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("FOCUS PLANE", signX, 211);
+        ctx.font = "700 8px monospace";
+        ctx.fillStyle = "#0284c7";
+        ctx.fillText("4.5m • SHARP ZONE", signX, 224);
+      }
+
+      // Moving Object 1: Spinning Colorful Pinwheel mounted at x=360, y=220
+      function drawPinwheel(ctx, angle) {
+        const px = 360;
+        const py = 212;
+        // Pole
+        ctx.fillStyle = "#1f2937";
+        ctx.fillRect(px - 2.5, py, 5, 83);
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(angle);
+
+        const bladeColors = ["#f43f5e", "#f59e0b", "#10b981", "#38bdf8"];
+        for (let i = 0; i < 4; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 2);
+          ctx.fillStyle = bladeColors[i];
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(14, -28);
+          ctx.lineTo(29, -12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.45)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Moving Object 2: Cyclist riding across the bridge
+      function drawCyclist(ctx, xPos, wheelAngle, sc) {
+        const yGround = 342;
+        const wheelR = 23;
+        const rearX = xPos - 32;
+        const frontX = xPos + 32;
+        const wheelY = yGround - wheelR;
+
+        ctx.save();
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(xPos, yGround + 3, 48, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Headlight beam in dusk/night
+        if (sc.lampGlow > 0.4) {
+          const beam = ctx.createLinearGradient(frontX + 4, wheelY - 26, frontX + 120, wheelY + 12);
+          beam.addColorStop(0, `rgba(254, 240, 138, ${0.42 * sc.lampGlow})`);
+          beam.addColorStop(1, "rgba(254, 240, 138, 0)");
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(frontX + 2, wheelY - 28);
+          ctx.lineTo(frontX + 125, wheelY - 8);
+          ctx.lineTo(frontX + 115, wheelY + 24);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Wheels & Spokes
+        for (const wx of [rearX, frontX]) {
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.2;
+          for (let s = 0; s < 8; s++) {
+            const a = wheelAngle + (s * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(wx, wheelY);
+            ctx.lineTo(wx + Math.cos(a) * (wheelR - 2), wheelY + Math.sin(a) * (wheelR - 2));
+            ctx.stroke();
+          }
+          // Tire
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, wheelR - 2.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Bike Frame (bright cyan/silver)
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(rearX, wheelY);
+        ctx.lineTo(xPos - 4, wheelY); // chainstay
+        ctx.lineTo(xPos + 18, wheelY - 27); // downtube
+        ctx.lineTo(xPos - 12, wheelY - 27); // top tube
+        ctx.closePath();
+        ctx.stroke();
+
+        // Seat tube + fork
+        ctx.beginPath();
+        ctx.moveTo(xPos - 4, wheelY);
+        ctx.lineTo(xPos - 14, wheelY - 34);
+        ctx.moveTo(frontX, wheelY);
+        ctx.lineTo(xPos + 16, wheelY - 34);
+        ctx.stroke();
+
+        // Handlebars & Saddle
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(xPos - 20, wheelY - 35);
+        ctx.lineTo(xPos - 8, wheelY - 35);
+        ctx.moveTo(xPos + 14, wheelY - 35);
+        ctx.lineTo(xPos + 23, wheelY - 35);
+        ctx.stroke();
+
+        // Rider Legs (pedaling)
+        const pedalAngle = wheelAngle * 0.65;
+        const footX = xPos - 4 + Math.cos(pedalAngle) * 10;
+        const footY = wheelY + Math.sin(pedalAngle) * 10;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(xPos - 14, wheelY - 37);
+        ctx.lineTo(xPos - 2, wheelY - 18);
+        ctx.lineTo(footX, footY);
+        ctx.stroke();
+
+        // Rider Torso (vibrant coral/red jacket for crisp visual contrast)
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(xPos - 14, wheelY - 39);
+        ctx.lineTo(xPos + 3, wheelY - 62);
+        ctx.stroke();
+
+        // Rider Arm
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(xPos + 2, wheelY - 58);
+        ctx.lineTo(xPos + 19, wheelY - 36);
+        ctx.stroke();
+
+        // Rider Head & Helmet
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(xPos + 8, wheelY - 72, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(xPos + 8, wheelY - 75, 9, Math.PI, 0);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 6. Main Frame Renderer (DoF + Temporal Motion + EV + Noise)
+      // =========================================================
+      function renderFrame(nowTs) {
+        const dt = Math.min(0.05, (nowTs - state.lastFrameTs) / 1000);
+        state.lastFrameTs = nowTs;
+        if (state.motionPlaying) {
+          state.simTime += dt;
+        }
+
+        const { exposureOffset } = getExposureMetrics();
+        const { bgBlurPx, fgBlurPx, motionPx, motionSamples, noiseLumaAmp, noiseChromaAmp } = getBlurAndNoiseParams();
+        const sc = SCENES[state.sceneEV];
+
+        updateExposureLUT(exposureOffset);
+
+        // 1. Draw Background with DoF Blur
+        composeCtx.clearRect(0, 0, W, H);
+        composeCtx.save();
+        if (bgBlurPx > 0.3 && "filter" in composeCtx) {
+          composeCtx.filter = `blur(${bgBlurPx.toFixed(1)}px)`;
+        }
+        composeCtx.drawImage(bgCanvas, 0, 0);
+        composeCtx.restore();
+
+        // Add large aperture bokeh orbs over blurred background
+        drawBokehDiscs(composeCtx, bgBlurPx, sc);
+
+        // 2. Draw Static Focus Plane
+        drawFocusPlaneStatic(composeCtx, sc);
+
+        // 3. Draw Moving Subjects with Temporal Motion Blur Accumulation
+        const speedPxPerSec = 175;
+        const cycleWidth = W + 220;
+        const baseCyclistX = ((state.simTime * speedPxPerSec) % cycleWidth) - 110;
+        const baseWheelAngle = state.simTime * 7.6;
+        const baseSpinAngle = state.simTime * 8.4;
+
+        // Exposure window duration mapped to visual trail
+        const shutterSec = SHUTTERS[state.ssIdx].sec;
+        const sampleWeight = 1 / motionSamples;
+
+        for (let s = 0; s < motionSamples; s++) {
+          const frac = motionSamples === 1 ? 0 : (s / (motionSamples - 1)) - 0.5;
+          const timeOffset = frac * shutterSec * 4.3; // scaled for visible frame motion
+          const cx = baseCyclistX + timeOffset * speedPxPerSec;
+          const wAngle = baseWheelAngle + timeOffset * 7.6;
+          const pAngle = baseSpinAngle + timeOffset * 8.4;
+
+          composeCtx.save();
+          composeCtx.globalAlpha = sampleWeight * (motionSamples === 1 ? 1 : 1.15);
+          drawPinwheel(composeCtx, pAngle);
+          drawCyclist(composeCtx, cx, wAngle, sc);
+          composeCtx.restore();
+        }
+
+        // 4. Draw Near Foreground Framing Leaves with DoF Blur
+        composeCtx.save();
+        if (fgBlurPx > 0.3 && "filter" in composeCtx) {
+          composeCtx.filter = `blur(${fgBlurPx.toFixed(1)}px)`;
+        }
+        composeCtx.drawImage(fgCanvas, 0, 0);
+        composeCtx.restore();
+
+        // 5. Pixel Pass: Apply EV Exposure LUT + ISO Sensor Noise + Zebras + Histogram
+        const imgData = composeCtx.getImageData(0, 0, W, H);
+        const data = imgData.data;
+        const hist = new Uint32Array(64);
+        let clippedPixels = 0;
+
+        // Shift noise seed slightly every frame for living sensor shimmer when playing
+        const noiseSeedOffset = state.motionPlaying
+          ? Math.floor((nowTs * 13) % NOISE_LEN)
+          : 1234;
+        const zebraPhase = Math.floor(nowTs / 90) % 12;
+
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          let r = expLUT[data[i]];
+          let g = expLUT[data[i + 1]];
+          let b = expLUT[data[i + 2]];
+
+          // Add sensor noise (luminance + slight chroma)
+          const nIdx = (p * 7 + noiseSeedOffset) & 65535;
+          const cIdx1 = (p * 13 + noiseSeedOffset + 199) & 65535;
+          const cIdx2 = (p * 17 + noiseSeedOffset + 541) & 65535;
+
+          const lumaN = lumaNoisePool[nIdx] * noiseLumaAmp;
+          const crN = chromaNoisePool[cIdx1] * noiseChromaAmp;
+          const cbN = chromaNoisePool[cIdx2] * noiseChromaAmp;
+
+          r = r + lumaN + crN;
+          g = g + lumaN - (crN + cbN) * 0.35;
+          b = b + lumaN + cbN;
+
+          r = r < 0 ? 0 : r > 255 ? 255 : r | 0;
+          g = g < 0 ? 0 : g > 255 ? 255 : g | 0;
+          b = b < 0 ? 0 : b > 255 ? 255 : b | 0;
+
+          const luma = (0.299 * r + 0.587 * g + 0.114 * b) | 0;
+          hist[luma >> 2]++;
+
+          if (r >= 252 && g >= 252 && b >= 252) {
+            clippedPixels++;
+            if (state.zebrasActive) {
+              const x = p % W;
+              const y = (p / W) | 0;
+              if (((x + y + zebraPhase) % 10) < 4) {
+                r = 244; g = 63; b = 94;
+              }
+            }
+          }
+
+          data[i] = r;
+          data[i + 1] = g;
+          data[i + 2] = b;
+        }
+
+        simCtx.putImageData(imgData, 0, 0);
+
+        // 6. Update Live Histogram
+        if (state.histVisible) {
+          drawHistogram(hist, clippedPixels);
+        }
+
+        // 7. Update Interactive 2.5x Loupe if active
+        if (state.loupeActive && state.mouseInside) {
+          updateLoupe();
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      function drawHistogram(hist, clippedPixels) {
+        const hw = histCanvas.width;
+        const hh = histCanvas.height;
+        histCtx.clearRect(0, 0, hw, hh);
+
+        let maxBin = 1;
+        for (let i = 1; i < 63; i++) {
+          if (hist[i] > maxBin) maxBin = hist[i];
+        }
+        maxBin = Math.max(maxBin, hist[0] * 0.4, hist[63] * 0.4);
+
+        const barW = hw / 64;
+        histCtx.fillStyle = "rgba(226, 232, 240, 0.82)";
+        for (let i = 0; i < 64; i++) {
+          const h = Math.min(hh, (hist[i] / maxBin) * (hh - 2));
+          if (i >= 62) histCtx.fillStyle = "#f43f5e";
+          else if (i <= 1) histCtx.fillStyle = "#38bdf8";
+          else histCtx.fillStyle = "rgba(226, 232, 240, 0.82)";
+          histCtx.fillRect(i * barW, hh - h, Math.max(1, barW - 0.3), h);
+        }
+
+        const clipPct = ((clippedPixels / (W * H)) * 100).toFixed(1);
+        clipPctLabel.textContent = `${clipPct}% clip`;
+        clipPctLabel.style.color = Number(clipPct) > 4 ? "#f43f5e" : "#94a3b8";
+      }
+
+      function updateLoupe() {
+        const rect = canvasStage.getBoundingClientRect();
+        const px = state.mouseX * rect.width;
+        const py = state.mouseY * rect.height;
+        loupeOverlay.style.left = `${px}px`;
+        loupeOverlay.style.top = `${py}px`;
+
+        const srcX = Math.max(0, Math.min(W - 60, state.mouseX * W - 30));
+        const srcY = Math.max(0, Math.min(H - 60, state.mouseY * H - 30));
+        loupeCtx.imageSmoothingEnabled = false;
+        loupeCtx.clearRect(0, 0, 148, 148);
+        loupeCtx.drawImage(simCanvas, srcX, srcY, 60, 60, 0, 0, 148, 148);
+      }
+
+      // =========================================================
+      // 7. Three Mini Effect Preview Canvases
+      // =========================================================
+      function renderEffectPreviews() {
+        const { dofNorm, motionPx, noiseLumaAmp, noiseChromaAmp } = getBlurAndNoiseParams();
+        const ap = APERTURES[state.apIdx];
+        const ss = SHUTTERS[state.ssIdx];
+        const iso = ISOS[state.isoIdx];
+
+        // --- A. DoF Mini Preview (3 depth planes: near, focus, far bokeh) ---
+        const dCtx = dofPreviewCanvas.getContext("2d");
+        const dw = dofPreviewCanvas.width;
+        const dh = dofPreviewCanvas.height;
+        dCtx.clearRect(0, 0, dw, dh);
+        dCtx.fillStyle = "#0b0e14";
+        dCtx.fillRect(0, 0, dw, dh);
+
+        // Far bokeh circles
+        const bokehR = 3 + dofNorm * 10;
+        const bokehPts = [[134, 30, "#f59e0b"], [158, 34, "#38bdf8"], [182, 27, "#f43f5e"], [202, 36, "#fde047"]];
+        for (const [bx, by, col] of bokehPts) {
+          dCtx.save();
+          dCtx.globalAlpha = 0.35 + (1 - dofNorm) * 0.45;
+          dCtx.fillStyle = col;
+          dCtx.beginPath();
+          dCtx.arc(bx, by, bokehR, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.restore();
+        }
+        // Sharp subject plane indicator (left-center)
+        dCtx.fillStyle = "#10b981";
+        dCtx.fillRect(58, 10, 4, 34);
+        dCtx.fillStyle = "#f1f5f9";
+        dCtx.font = "bold 9px monospace";
+        dCtx.fillText("SUBJECT", 10, 25);
+        dCtx.fillStyle = "#94a3b8";
+        dCtx.font = "8px monospace";
+        dCtx.fillText("IN FOCUS", 10, 36);
+
+        dCtx.fillStyle = "#fbbf24";
+        dCtx.font = "bold 8.5px monospace";
+        dCtx.fillText(dofNorm > 0.65 ? "CREAMY BOKEH" : dofNorm > 0.28 ? "SOFT BG" : "ALL SHARP", 136, 13);
+
+        // --- B. Motion Blur Mini Preview ---
+        const mCtx = motionPreviewCanvas.getContext("2d");
+        const mw = motionPreviewCanvas.width;
+        const mh = motionPreviewCanvas.height;
+        mCtx.clearRect(0, 0, mw, mh);
+        mCtx.fillStyle = "#0b0e14";
+        mCtx.fillRect(0, 0, mw, mh);
+
+        const trailCount = Math.min(14, Math.max(1, Math.round(1 + motionPx / 3.2)));
+        const span = Math.min(115, motionPx * 2.1);
+        for (let i = 0; i < trailCount; i++) {
+          const frac = trailCount === 1 ? 0 : i / (trailCount - 1);
+          const x = 65 + frac * span;
+          mCtx.fillStyle = `rgba(56, 189, 248, ${trailCount === 1 ? 0.95 : 0.16 + 0.65 * frac})`;
+          mCtx.beginPath();
+          mCtx.arc(x, 27, 11, 0, Math.PI * 2);
+          mCtx.fill();
+        }
+        mCtx.fillStyle = "#f8fafc";
+        mCtx.font = "bold 8.5px monospace";
+        mCtx.fillText(ss.sec <= 1/500 ? "FROZEN" : ss.sec <= 1/125 ? "CRISP" : "BLURRED", 10, 15);
+
+        // --- C. Noise Mini Preview ---
+        const nCtx = noisePreviewCanvas.getContext("2d");
+        const nw = noisePreviewCanvas.width;
+        const nh = noisePreviewCanvas.height;
+        const nImg = nCtx.createImageData(nw, nh);
+        const nd = nImg.data;
+        for (let y = 0; y < nh; y++) {
+          for (let x = 0; x < nw; x++) {
+            const idx = (y * nw + x) * 4;
+            const base = 28 + Math.round((x / nw) * 145);
+            const p = y * nw + x;
+            const lN = lumaNoisePool[(p * 11) & 65535] * noiseLumaAmp;
+            const cN = chromaNoisePool[(p * 19) & 65535] * noiseChromaAmp;
+            nd[idx] = Math.max(0, Math.min(255, base + lN + cN));
+            nd[idx + 1] = Math.max(0, Math.min(255, base + lN - cN * 0.4));
+            nd[idx + 2] = Math.max(0, Math.min(255, base + lN - cN));
+            nd[idx + 3] = 255;
+          }
+        }
+        nCtx.putImageData(nImg, 0, 0);
+
+        // Labels & Badges
+        const dofBadge = document.getElementById("dofBadge");
+        const dofDesc = document.getElementById("dofDesc");
+        if (ap.f <= 2.0) {
+          dofBadge.textContent = "Very Shallow";
+          dofDesc.textContent = `Wide ${ap.label} melts background & foreground into smooth bokeh.`;
+        } else if (ap.f <= 4.0) {
+          dofBadge.textContent = "Moderate";
+          dofDesc.textContent = `${ap.label} separates the subject nicely while keeping context visible.`;
+        } else if (ap.f <= 8.0) {
+          dofBadge.textContent = "Deep";
+          dofDesc.textContent = `${ap.label} renders broad sharpness from midground through distant hills.`;
+        } else {
+          dofBadge.textContent = "Max Sharpness";
+          dofDesc.textContent = `Narrow ${ap.label} keeps foreground leaves and distant peaks crisp.`;
+        }
+
+        const motionBadge = document.getElementById("motionBadge");
+        const motionDesc = document.getElementById("motionDesc");
+        if (ss.sec <= 1 / 500) {
+          motionBadge.textContent = "Frozen";
+          motionDesc.textContent = `${ss.label} freezes spinning wheel spokes and fast motion razor sharp.`;
+        } else if (ss.sec <= 1 / 125) {
+          motionBadge.textContent = "Crisp";
+          motionDesc.textContent = `${ss.label} keeps the rider clear with subtle kinetic edge softness.`;
+        } else if (ss.sec <= 1 / 60) {
+          motionBadge.textContent = "Slight Trail";
+          motionDesc.textContent = `${ss.label} introduces visible motion blur on moving subjects.`;
+        } else {
+          motionBadge.textContent = "Heavy Blur";
+          motionDesc.textContent = `Slow ${ss.label} creates dramatic motion streaks across moving objects.`;
+        }
+
+        const noiseBadge = document.getElementById("noiseBadge");
+        const noiseDesc = document.getElementById("noiseDesc");
+        if (iso.val <= 200) {
+          noiseBadge.textContent = "Clean";
+          noiseDesc.textContent = `ISO ${iso.val} delivers clean gradients and maximum tonal fidelity.`;
+        } else if (iso.val <= 800) {
+          noiseBadge.textContent = "Mild Grain";
+          noiseDesc.textContent = `ISO ${iso.val} adds fine, subtle luminance texture in darker shadows.`;
+        } else if (iso.val <= 1600) {
+          noiseBadge.textContent = "Visible Noise";
+          noiseDesc.textContent = `ISO ${iso.val} amplifies sensor grain and minor color speckle.`;
+        } else {
+          noiseBadge.textContent = "High Grain";
+          noiseDesc.textContent = `ISO ${iso.val} introduces heavy luminance and chroma noise across tones.`;
+        }
+      }
+
+      // =========================================================
+      // 8. UI Sync (Controls, EV Meter, Exposure Triangle SVG)
+      // =========================================================
+      function syncAllUI() {
+        const { ap, ss, iso, cameraEV100, exposureOffset } = getExposureMetrics();
+        const sc = SCENES[state.sceneEV];
+
+        // Slider positions & readouts
+        apSlider.value = state.apIdx;
+        ssSlider.value = state.ssIdx;
+        isoSlider.value = state.isoIdx;
+
+        document.getElementById("apReadout").textContent = ap.label;
+        document.getElementById("ssReadout").textContent = ss.label;
+        document.getElementById("isoReadout").textContent = iso.label;
+
+        apMinus.disabled = state.apIdx === 0;
+        apPlus.disabled = state.apIdx === APERTURES.length - 1;
+        ssMinus.disabled = state.ssIdx === 0;
+        ssPlus.disabled = state.ssIdx === SHUTTERS.length - 1;
+        isoMinus.disabled = state.isoIdx === 0;
+        isoPlus.disabled = state.isoIdx === ISOS.length - 1;
+
+        // Tick highlights
+        document.querySelectorAll("#apTicks .stop-tick-btn").forEach((b, i) => b.classList.toggle("active", i === state.apIdx));
+        document.querySelectorAll("#ssTicks .stop-tick-btn").forEach((b, i) => b.classList.toggle("active", i === state.ssIdx));
+        document.querySelectorAll("#isoTicks .stop-tick-btn").forEach((b, i) => b.classList.toggle("active", i === state.isoIdx));
+
+        // Animated Iris Hole SVG (wider at f/1.4, tiny pinhole at f/16)
+        const irisRadius = 8.4 - (state.apIdx / 7) * 6.8;
+        document.getElementById("irisHole").setAttribute("r", irisRadius.toFixed(2));
+
+        // Viewfinder Bottom HUD
+        document.getElementById("hudAperture").textContent = ap.label;
+        document.getElementById("hudShutter").textContent = ss.label;
+        document.getElementById("hudIso").textContent = iso.label;
+        document.getElementById("vfSceneLabel").textContent = `LIVE VIEW • ${sc.name} (EV ${state.sceneEV})`;
+
+        // EV Meter Coloring & Text
+        const clampedEV = Math.max(-3.5, Math.min(3.5, exposureOffset));
+        const pct = ((clampedEV + 3) / 6) * 100;
+        const clampedPct = Math.max(2, Math.min(98, pct));
+
+        let evColor = "#10b981";
+        let evShortStatus = "BALANCED";
+        let evLongStatus = "Optimal Exposure";
+        let evAdvice = "Right on target";
+
+        if (exposureOffset <= -2.5) {
+          evColor = "#38bdf8";
+          evShortStatus = "SEVERELY UNDER";
+          evLongStatus = "Severely Underexposed";
+          evAdvice = "Open aperture, slow shutter, or raise ISO";
+        } else if (exposureOffset < -0.4) {
+          evColor = "#60a5fa";
+          evShortStatus = "UNDEREXPOSED";
+          evLongStatus = "Underexposed (Dark)";
+          evAdvice = `Need +${Math.abs(exposureOffset).toFixed(1)} EV more light`;
+        } else if (exposureOffset >= 2.5) {
+          evColor = "#f43f5e";
+          evShortStatus = "CLIPPING HIGH";
+          evLongStatus = "Severely Overexposed";
+          evAdvice = "Stop down aperture, speed shutter, or lower ISO";
+        } else if (exposureOffset > 0.4) {
+          evColor = "#f59e0b";
+          evShortStatus = "OVEREXPOSED";
+          evLongStatus = "Overexposed (Bright)";
+          evAdvice = `Reduce light by ${exposureOffset.toFixed(1)} EV`;
+        }
+
+        const sign = exposureOffset > 0 ? "+" : "";
+        const evFormatted = `${sign}${exposureOffset.toFixed(1)} EV`;
+
+        const hudEvBadge = document.getElementById("hudEvBadge");
+        hudEvBadge.textContent = `${evFormatted} • ${evShortStatus}`;
+        hudEvBadge.style.color = evColor;
+        hudEvBadge.style.borderColor = `${evColor}66`;
+        hudEvBadge.style.background = `${evColor}1a`;
+
+        document.getElementById("cameraEvText").textContent = `Camera EV₁₀₀: ${cameraEV100}`;
+        const evBigValue = document.getElementById("evBigValue");
+        evBigValue.textContent = evFormatted;
+        evBigValue.style.color = evColor;
+
+        const evStatusLabel = document.getElementById("evStatusLabel");
+        evStatusLabel.textContent = evLongStatus;
+        evStatusLabel.style.color = evColor;
+
+        document.getElementById("evEquation").textContent = `Scene ${state.sceneEV} EV − Camera ${cameraEV100} EV = ${evFormatted}`;
+        document.getElementById("evAdvice").textContent = evAdvice;
+
+        const evNeedle = document.getElementById("evNeedle");
+        evNeedle.style.left = `${clampedPct}%`;
+
+        const evFillBar = document.getElementById("evFillBar");
+        evFillBar.style.backgroundColor = evColor;
+        if (clampedPct >= 50) {
+          evFillBar.style.left = "50%";
+          evFillBar.style.width = `${clampedPct - 50}%`;
+        } else {
+          evFillBar.style.left = `${clampedPct}%`;
+          evFillBar.style.width = `${50 - clampedPct}%`;
+        }
+
+        // Exposure Triangle Dynamic SVG Polygon
+        // Normalized light-gathering contribution [0.22..1.0] for each vertex:
+        // Aperture: f/1.4 (idx 0) gathers max light (1.0), f/16 (idx 7) gathers min (0.22)
+        // Shutter: 1/15s (idx 7) gathers max light (1.0), 1/2000s (idx 0) gathers min (0.22)
+        // ISO: 6400 (idx 6) gives max gain (1.0), 100 (idx 0) gives min (0.22)
+        const apFactor = 0.22 + ((7 - state.apIdx) / 7) * 0.78;
+        const ssFactor = 0.22 + (state.ssIdx / 7) * 0.78;
+        const isoFactor = 0.22 + (state.isoIdx / 6) * 0.78;
+
+        const cx = 170, cy = 152;
+        const lerpPt = (vx, vy, t) => `${(cx + (vx - cx) * t).toFixed(1)},${(cy + (vy - cy) * t).toFixed(1)}`;
+        const pTop = lerpPt(170, 28, apFactor);
+        const pLeft = lerpPt(48, 214, ssFactor);
+        const pRight = lerpPt(292, 214, isoFactor);
+
+        const poly = document.getElementById("triDynamicPoly");
+        poly.setAttribute("points", `${pTop} ${pLeft} ${pRight}`);
+        poly.setAttribute("stroke", evColor);
+
+        document.getElementById("triValAperture").textContent = ap.label;
+        document.getElementById("triValShutter").textContent = ss.short;
+        document.getElementById("triValIso").textContent = iso.label;
+        document.getElementById("triCenterRing").setAttribute("stroke", evColor);
+        const triCenterEv = document.getElementById("triCenterEv");
+        triCenterEv.textContent = `${sign}${exposureOffset.toFixed(0)} EV`;
+        triCenterEv.setAttribute("fill", evColor);
+
+        renderEffectPreviews();
+      }
+
+      // =========================================================
+      // 9. Reciprocity & Auto-Balance Logic
+      // =========================================================
+      function setAperture(newIdx) {
+        newIdx = Math.max(0, Math.min(APERTURES.length - 1, newIdx));
+        const delta = newIdx - state.apIdx;
+        if (delta === 0) return;
+
+        // Moving up index (f/4 -> f/5.6) reduces light by `delta` stops
+        // With Reciprocity Lock: shift Shutter slower by `+delta` stops (if within bounds), else ISO
+        state.apIdx = newIdx;
+        if (state.reciprocityLock) {
+          let remaining = delta;
+          const nextSs = Math.max(0, Math.min(SHUTTERS.length - 1, state.ssIdx + remaining));
+          remaining -= (nextSs - state.ssIdx);
+          state.ssIdx = nextSs;
+          if (remaining !== 0) {
+            state.isoIdx = Math.max(0, Math.min(ISOS.length - 1, state.isoIdx + remaining));
+          }
+        }
+        syncAllUI();
+      }
+
+      function setShutter(newIdx) {
+        newIdx = Math.max(0, Math.min(SHUTTERS.length - 1, newIdx));
+        const delta = newIdx - state.ssIdx;
+        if (delta === 0) return;
+
+        // Moving up index (1/250 -> 1/125) increases light by `delta` stops
+        state.ssIdx = newIdx;
+        if (state.reciprocityLock) {
+          let remaining = delta;
+          const nextAp = Math.max(0, Math.min(APERTURES.length - 1, state.apIdx + remaining));
+          remaining -= (nextAp - state.apIdx);
+          state.apIdx = nextAp;
+          if (remaining !== 0) {
+            state.isoIdx = Math.max(0, Math.min(ISOS.length - 1, state.isoIdx - remaining));
+          }
+        }
+        syncAllUI();
+      }
+
+      function setIso(newIdx) {
+        newIdx = Math.max(0, Math.min(ISOS.length - 1, newIdx));
+        const delta = newIdx - state.isoIdx;
+        if (delta === 0) return;
+
+        state.isoIdx = newIdx;
+        if (state.reciprocityLock) {
+          let remaining = delta;
+          const nextSs = Math.max(0, Math.min(SHUTTERS.length - 1, state.ssIdx - remaining));
+          remaining += (nextSs - state.ssIdx);
+          state.ssIdx = nextSs;
+          if (remaining !== 0) {
+            state.apIdx = Math.max(0, Math.min(APERTURES.length - 1, state.apIdx + remaining));
+          }
+        }
+        syncAllUI();
+      }
+
+      function autoBalanceToZeroEV() {
+        let { exposureOffset } = getExposureMetrics();
+        let guard = 0;
+        // Adjust ISO toward 100 first if overexposed, or Shutter/Aperture safely toward balanced 0 EV
+        while (Math.round(exposureOffset) !== 0 && guard < 30) {
+          guard++;
+          if (exposureOffset > 0) {
+            // Too bright -> darken
+            if (state.isoIdx > 0) state.isoIdx--;
+            else if (state.ssIdx > 0) state.ssIdx--;
+            else if (state.apIdx < APERTURES.length - 1) state.apIdx++;
+            else break;
+          } else {
+            // Too dark -> brighten
+            if (state.apIdx > 0) state.apIdx--;
+            else if (state.ssIdx < SHUTTERS.length - 1 && state.ssIdx < 5) state.ssIdx++;
+            else if (state.isoIdx < ISOS.length - 1) state.isoIdx++;
+            else if (state.ssIdx < SHUTTERS.length - 1) state.ssIdx++;
+            else break;
+          }
+          exposureOffset = getExposureMetrics().exposureOffset;
+        }
+        syncAllUI();
+      }
+
+      // =========================================================
+      // 10. Build Tick Marks & Event Listeners
+      // =========================================================
+      function initUI() {
+        // EV Meter ticks (-3 to +3 in 1/3 stops = 19 ticks)
+        const evTicks = document.getElementById("evTicks");
+        for (let i = 0; i <= 18; i++) {
+          const tick = document.createElement("span");
+          tick.className = "ev-tick" + (i % 3 === 0 ? " major" : "") + (i === 9 ? " zero" : "");
+          evTicks.appendChild(tick);
+        }
+
+        // Stop Ticks for sliders
+        const apTicks = document.getElementById("apTicks");
+        APERTURES.forEach((a, i) => {
+          const btn = document.createElement("button");
+          btn.className = "stop-tick-btn";
+          btn.textContent = a.short;
+          btn.addEventListener("click", () => setAperture(i));
+          apTicks.appendChild(btn);
+        });
+
+        const ssTicks = document.getElementById("ssTicks");
+        SHUTTERS.forEach((s, i) => {
+          const btn = document.createElement("button");
+          btn.className = "stop-tick-btn";
+          btn.textContent = s.short;
+          btn.addEventListener("click", () => setShutter(i));
+          ssTicks.appendChild(btn);
+        });
+
+        const isoTicks = document.getElementById("isoTicks");
+        ISOS.forEach((iso, i) => {
+          const btn = document.createElement("button");
+          btn.className = "stop-tick-btn";
+          btn.textContent = iso.label;
+          btn.addEventListener("click", () => setIso(i));
+          isoTicks.appendChild(btn);
+        });
+
+        // Slider & step events
+        apSlider.addEventListener("input", (e) => setAperture(Number(e.target.value)));
+        ssSlider.addEventListener("input", (e) => setShutter(Number(e.target.value)));
+        isoSlider.addEventListener("input", (e) => setIso(Number(e.target.value)));
+
+        apMinus.addEventListener("click", () => setAperture(state.apIdx - 1));
+        apPlus.addEventListener("click", () => setAperture(state.apIdx + 1));
+        ssMinus.addEventListener("click", () => setShutter(state.ssIdx - 1));
+        ssPlus.addEventListener("click", () => setShutter(state.ssIdx + 1));
+        isoMinus.addEventListener("click", () => setIso(state.isoIdx - 1));
+        isoPlus.addEventListener("click", () => setIso(state.isoIdx + 1));
+
+        // Ambient Lighting Scene
+        sceneSelect.addEventListener("change", (e) => {
+          state.sceneEV = Number(e.target.value);
+          rebuildStaticLayers();
+          syncAllUI();
+        });
+
+        // Reciprocity Lock
+        reciprocityBtn.addEventListener("click", () => {
+          state.reciprocityLock = !state.reciprocityLock;
+          reciprocityBtn.classList.toggle("active", state.reciprocityLock);
+          reciprocityState.textContent = state.reciprocityLock ? "ON" : "OFF";
+        });
+
+        autoBalanceBtn.addEventListener("click", autoBalanceToZeroEV);
+
+        // Viewfinder Toolbar Buttons
+        toggleMotionBtn.addEventListener("click", () => {
+          state.motionPlaying = !state.motionPlaying;
+          toggleMotionBtn.classList.toggle("active", state.motionPlaying);
+          motionStateText.textContent = state.motionPlaying ? "Live" : "Paused";
+        });
+
+        toggleLoupeBtn.addEventListener("click", () => {
+          state.loupeActive = !state.loupeActive;
+          toggleLoupeBtn.classList.toggle("active", state.loupeActive);
+          if (!state.loupeActive) {
+            loupeOverlay.classList.remove("visible");
+          } else if (state.mouseInside) {
+            loupeOverlay.classList.add("visible");
+          }
+        });
+
+        toggleZebraBtn.addEventListener("click", () => {
+          state.zebrasActive = !state.zebrasActive;
+          toggleZebraBtn.classList.toggle("active", state.zebrasActive);
+        });
+
+        toggleHistBtn.addEventListener("click", () => {
+          state.histVisible = !state.histVisible;
+          toggleHistBtn.classList.toggle("active", state.histVisible);
+          histBox.classList.toggle("hidden", !state.histVisible);
+        });
+
+        // Loupe mouse tracking
+        canvasStage.addEventListener("mouseenter", () => {
+          state.mouseInside = true;
+          if (state.loupeActive) loupeOverlay.classList.add("visible");
+        });
+        canvasStage.addEventListener("mouseleave", () => {
+          state.mouseInside = false;
+          loupeOverlay.classList.remove("visible");
+        });
+        canvasStage.addEventListener("mousemove", (e) => {
+          const rect = canvasStage.getBoundingClientRect();
+          state.mouseX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          state.mouseY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        });
+
+        // Triangle vertex click highlights corresponding control
+        document.querySelectorAll(".tri-vertex").forEach((v) => {
+          v.addEventListener("click", () => {
+            const target = v.dataset.target;
+            const map = {
+              aperture: ["cardAperture", "highlight-aperture"],
+              shutter: ["cardShutter", "highlight-shutter"],
+              iso: ["cardIso", "highlight-iso"],
+            };
+            const [cardId, cls] = map[target];
+            const el = document.getElementById(cardId);
+            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            el.classList.add(cls);
+            setTimeout(() => el.classList.remove(cls), 900);
+          });
+        });
+
+        // Creative Presets
+        document.querySelectorAll(".preset-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const p = chip.dataset.preset;
+            if (p === "portrait") {
+              state.sceneEV = 12;
+              state.apIdx = 0;   // f/1.4
+              state.ssIdx = 0;   // 1/2000s -> 1 + 11 - 0 = 12 (0 EV!)
+              state.isoIdx = 0;  // 100
+            } else if (p === "action") {
+              state.sceneEV = 15;
+              state.apIdx = 3;   // f/4
+              state.ssIdx = 0;   // 1/2000s -> 4 + 11 - 0 = 15 (0 EV!)
+              state.isoIdx = 0;  // 100
+            } else if (p === "pan") {
+              state.sceneEV = 12;
+              state.apIdx = 7;   // f/16
+              state.ssIdx = 7;   // 1/15s -> 8 + 4 - 0 = 12 (0 EV!)
+              state.isoIdx = 0;  // 100
+            } else if (p === "deep") {
+              state.sceneEV = 15;
+              state.apIdx = 7;   // f/16
+              state.ssIdx = 4;   // 1/125s -> 8 + 7 - 0 = 15 (0 EV!)
+              state.isoIdx = 0;  // 100
+            } else if (p === "noisy") {
+              state.sceneEV = 5;
+              state.apIdx = 2;   // f/2.8 (3)
+              state.ssIdx = 4;   // 1/125s (7)
+              state.isoIdx = 5;  // 3200 (5) -> 3 + 7 - 5 = 5 (0 EV!)
+            }
+            sceneSelect.value = String(state.sceneEV);
+            rebuildStaticLayers();
+            syncAllUI();
+          });
+        });
+      }
+
+      // Boot
+      initUI();
+      rebuildStaticLayers();
+      syncAllUI();
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>

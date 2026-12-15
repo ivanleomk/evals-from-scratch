@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pour-Over Brew Calculator &amp; Timer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f6f3;
+      --surface-hover: rgba(55, 53, 47, 0.05);
+      --surface-active: rgba(55, 53, 47, 0.08);
+      --ink: #37352f;
+      --ink-muted: #787774;
+      --ink-faint: #9b9a97;
+      --border: #e9e9e7;
+      --border-strong: #d3d1cb;
+
+      /* Subtle Notion-style accents */
+      --amber-bg: #fbf3db;
+      --amber-ink: #9f580a;
+      --amber-border: #edd79c;
+
+      --sage-bg: #ddedea;
+      --sage-ink: #0f7b6c;
+      --sage-border: #b6dbd4;
+
+      --blue-bg: #e7f3f8;
+      --blue-ink: #2563eb;
+      --blue-border: #c3dff0;
+
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+      --radius: 6px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    /* Header */
+    .doc-header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .doc-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .doc-subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .sound-toggle:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .sound-toggle[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    /* Section labels */
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 0 0 10px;
+    }
+
+    /* Calculator Grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .control-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .control-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .number-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 4px 8px;
+    }
+
+    .number-box input[type="number"] {
+      width: 46px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+      -moz-appearance: textfield;
+    }
+
+    .number-box input[type="number"]::-webkit-inner-spin-button,
+    .number-box input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .unit {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .ratio-readout {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 4px 10px;
+    }
+
+    /* Range slider */
+    .slider-wrap {
+      margin: 4px 0 12px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e1e0dc;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      cursor: grab;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--bg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      cursor: grab;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-faint);
+      margin-top: 5px;
+    }
+
+    /* Presets */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3.5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pill:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .pill.active {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+      font-weight: 600;
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .metric {
+      background: var(--bg);
+      padding: 14px 16px;
+    }
+
+    .metric-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      margin-top: 3px;
+    }
+
+    .bloom-mult-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bloom-mult-btn {
+      border: none;
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      cursor: pointer;
+    }
+
+    .bloom-mult-btn + .bloom-mult-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .bloom-mult-btn.active {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      font-weight: 600;
+    }
+
+    /* Timer Section */
+    .timer-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .timer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 22px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .timer-clock-group {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .timer-clock {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .timer-total {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+    }
+
+    .phase-badge[data-state="active"] {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+    }
+
+    .phase-badge[data-state="paused"] {
+      background: var(--blue-bg);
+      color: var(--blue-ink);
+      border-color: var(--blue-border);
+    }
+
+    .phase-badge[data-state="done"] {
+      background: var(--sage-bg);
+      color: var(--sage-ink);
+      border-color: var(--sage-border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 600;
+      min-width: 92px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #23221e;
+    }
+
+    .btn-icon {
+      padding: 7px 10px;
+    }
+
+    /* Live Guidance Callout */
+    .live-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-wrap: wrap;
+    }
+
+    .live-instruction {
+      flex: 1 1 260px;
+    }
+
+    .live-instruction-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .live-instruction-text {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .live-target-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .target-stat {
+      text-align: right;
+    }
+
+    .target-stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-faint);
+    }
+
+    .target-stat-val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 5px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber-ink);
+      transition: width 0.15s linear, background 0.2s ease;
+    }
+
+    .progress-fill.done {
+      background: var(--sage-ink);
+    }
+
+    /* Step List */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 32px 96px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .step-row:last-child {
+      border-bottom: none;
+    }
+
+    .step-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .step-row.is-active {
+      background: #fdfaf2;
+    }
+
+    .step-row.is-done {
+      background: var(--bg);
+    }
+
+    .step-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .step-row.is-active .step-index {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+
+    .step-row.is-done .step-index {
+      background: var(--sage-bg);
+      border-color: var(--sage-border);
+      color: var(--sage-ink);
+    }
+
+    .step-time {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .step-row.is-active .step-time {
+      color: var(--amber-ink);
+      font-weight: 600;
+    }
+
+    .step-body-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .step-row.is-active .step-tag {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+    }
+
+    .step-row.is-done .step-tag {
+      background: var(--sage-bg);
+      color: var(--sage-ink);
+      border-color: var(--sage-border);
+    }
+
+    .step-body-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .step-water {
+      text-align: right;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-water-target {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .step-water-add {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+
+    /* Footer note */
+    .doc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-faint);
+      padding-top: 4px;
+    }
+
+    .kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    /* Focus visibility */
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .page {
+        padding: 24px 16px 44px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .timer-header {
+        padding: 16px;
+      }
+
+      .timer-clock {
+        font-size: 34px;
+      }
+
+      .live-callout {
+        padding: 14px 16px;
+      }
+
+      .live-target-box {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      .target-stat {
+        text-align: left;
+      }
+
+      .step-row {
+        grid-template-columns: 26px 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 4px 10px;
+        padding: 12px 16px;
+      }
+
+      .step-time {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 11.5px;
+      }
+
+      .step-body {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .step-index {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+
+      .step-water {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="doc-header">
+      <div class="doc-kicker">Pour-Over Guide &amp; Brew Timer</div>
+      <div class="doc-title-row">
+        <div>
+          <h1>Pour-Over Coffee Calculator</h1>
+          <p class="doc-subtitle">Dial in your dose and ratio, then follow the four-stage pour schedule on your scale.</p>
+        </div>
+        <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true" title="Toggle step transition chime">
+          <span id="soundIcon" aria-hidden="true">🔔</span>
+          <span id="soundLabel">Chime On</span>
+        </button>
+      </div>
+    </header>
+
+    <section aria-label="Brew parameters">
+      <h2 class="section-label">1. Parameters</h2>
+      <div class="calc-grid">
+        <!-- Coffee Dose -->
+        <div class="card">
+          <div class="control-top">
+            <div>
+              <div class="control-title">Coffee Weight</div>
+              <div class="control-desc">Medium-fine grind (V60 / Kalita)</div>
+            </div>
+            <label class="number-box" aria-label="Coffee weight in grams">
+              <input id="coffeeInput" type="number" min="10" max="50" step="1" value="18" />
+              <span class="unit">g</span>
+            </label>
+          </div>
+          <div class="slider-wrap">
+            <input id="coffeeSlider" type="range" min="10" max="50" step="1" value="18" aria-label="Coffee weight slider" />
+            <div class="slider-bounds">
+              <span>10 g</span>
+              <span>30 g</span>
+              <span>50 g</span>
+            </div>
+          </div>
+          <div class="pill-row" role="group" aria-label="Coffee dose presets">
+            <button type="button" class="pill dose-pill" data-dose="15">15g · Single</button>
+            <button type="button" class="pill dose-pill active" data-dose="18">18g · Std</button>
+            <button type="button" class="pill dose-pill" data-dose="24">24g · Mug</button>
+            <button type="button" class="pill dose-pill" data-dose="30">30g · 2×Cup</button>
+          </div>
+        </div>
+
+        <!-- Brew Ratio -->
+        <div class="card">
+          <div class="control-top">
+            <div>
+              <div class="control-title">Brew Ratio</div>
+              <div class="control-desc">Coffee to water strength (1:15 – 1:17)</div>
+            </div>
+            <div id="ratioReadout" class="ratio-readout">1:16.0</div>
+          </div>
+          <div class="slider-wrap">
+            <input id="ratioSlider" type="range" min="15" max="17" step="0.5" value="16" aria-label="Brew ratio slider" />
+            <div class="slider-bounds">
+              <span>1:15 (Rich)</span>
+              <span>1:16</span>
+              <span>1:17 (Clean)</span>
+            </div>
+          </div>
+          <div class="pill-row" role="group" aria-label="Ratio presets">
+            <button type="button" class="pill ratio-pill" data-ratio="15">1:15 Rich</button>
+            <button type="button" class="pill ratio-pill" data-ratio="15.5">1:15.5</button>
+            <button type="button" class="pill ratio-pill active" data-ratio="16">1:16 Bal</button>
+            <button type="button" class="pill ratio-pill" data-ratio="16.5">1:16.5</button>
+            <button type="button" class="pill ratio-pill" data-ratio="17">1:17 Clean</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="summary-strip" aria-live="polite">
+        <div class="metric">
+          <div class="metric-label"><span>Coffee Dose</span></div>
+          <div id="summaryDose" class="metric-value">18 g</div>
+          <div class="metric-sub">Grounds in filter</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">
+            <span>Bloom Water</span>
+            <span class="bloom-mult-group" role="group" aria-label="Bloom multiplier">
+              <button type="button" class="bloom-mult-btn active" data-mult="2">2×</button>
+              <button type="button" class="bloom-mult-btn" data-mult="3">3×</button>
+            </span>
+          </div>
+          <div id="summaryBloom" class="metric-value">36 g</div>
+          <div id="summaryBloomSub" class="metric-sub">2× coffee weight</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><span>Total Water</span></div>
+          <div id="summaryTotal" class="metric-value">288 g</div>
+          <div id="summaryRatioSub" class="metric-sub">Ratio 1:16.0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><span>Brew Time</span></div>
+          <div class="metric-value">3:00</div>
+          <div class="metric-sub">45 s per stage</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timer & Steps -->
+    <section aria-label="Step-by-step brew timer">
+      <h2 class="section-label">2. Live Brew Timer</h2>
+      <div class="timer-panel">
+        <div class="timer-header">
+          <div class="timer-clock-group">
+            <div id="timerClock" class="timer-clock">0:00</div>
+            <div class="timer-total">/ 3:00</div>
+            <div id="phaseBadge" class="phase-badge" data-state="ready">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="phaseBadgeText">Ready · Bloom</span>
+            </div>
+          </div>
+
+          <div class="timer-actions">
+            <button id="prevStepBtn" class="btn btn-icon" type="button" title="Previous step" aria-label="Previous step">←</button>
+            <button id="startPauseBtn" class="btn btn-primary" type="button">Start</button>
+            <button id="nextStepBtn" class="btn btn-icon" type="button" title="Next step" aria-label="Next step">→</button>
+            <button id="resetBtn" class="btn" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="live-callout">
+          <div class="live-instruction">
+            <div id="liveTitle" class="live-instruction-title">Up Next: Bloom (0:00 – 0:45)</div>
+            <div id="liveDesc" class="live-instruction-text">Pour 36 g of hot water evenly to saturate grounds, then gently swirl.</div>
+          </div>
+          <div class="live-target-box">
+            <div class="target-stat">
+              <div class="target-stat-label">Stage Pour</div>
+              <div id="liveStagePour" class="target-stat-val">+36 g</div>
+            </div>
+            <div class="target-stat">
+              <div class="target-stat-label">Scale Target</div>
+              <div id="liveScaleTarget" class="target-stat-val">36 g</div>
+            </div>
+            <div class="target-stat">
+              <div class="target-stat-label">Step Left</div>
+              <div id="liveStepRemaining" class="target-stat-val">0:45</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <ol id="stepList" class="step-list" aria-label="Pour-over steps">
+          <!-- Rendered by JS -->
+        </ol>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <div>Tip: Click any stage row to jump the timer directly to that step.</div>
+      <div>
+        <span class="kbd">Space</span> Start / Pause ·
+        <span class="kbd">←</span> <span class="kbd">→</span> Step ·
+        <span class="kbd">R</span> Reset
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const TOTAL_DURATION = 180; // 3:00 total (4 x 45s stages)
+      const STEP_TEMPLATES = [
+        {
+          id: 'bloom',
+          name: 'Bloom',
+          start: 0,
+          end: 45,
+          describe: (s) => `Pour ${s.add} g evenly over dry grounds and gently swirl to saturate.`
+        },
+        {
+          id: 'first-pour',
+          name: 'First Pour',
+          start: 45,
+          end: 90,
+          describe: (s) => `Pour steadily in slow concentric circles to reach ${s.target} g on the scale.`
+        },
+        {
+          id: 'second-pour',
+          name: 'Second Pour',
+          start: 90,
+          end: 135,
+          describe: (s) => `Pour the remaining ${s.add} g smoothly up to ${s.target} g total water.`
+        },
+        {
+          id: 'drawdown',
+          name: 'Drawdown',
+          start: 135,
+          end: 180,
+          describe: () => `Give one gentle swirl to level the coffee bed and let water draw down.`
+        }
+      ];
+
+      const state = {
+        coffee: 18,
+        ratio: 16,
+        bloomMult: 2,
+        elapsed: 0,
+        running: false,
+        completed: false,
+        soundOn: true,
+        lastStepIndex: 0,
+        rafId: null,
+        lastTickMs: null
+      };
+
+      // DOM elements
+      const coffeeInput = document.getElementById('coffeeInput');
+      const coffeeSlider = document.getElementById('coffeeSlider');
+      const ratioSlider = document.getElementById('ratioSlider');
+      const ratioReadout = document.getElementById('ratioReadout');
+      const dosePills = Array.from(document.querySelectorAll('.dose-pill'));
+      const ratioPills = Array.from(document.querySelectorAll('.ratio-pill'));
+      const bloomMultBtns = Array.from(document.querySelectorAll('.bloom-mult-btn'));
+
+      const summaryDose = document.getElementById('summaryDose');
+      const summaryBloom = document.getElementById('summaryBloom');
+      const summaryBloomSub = document.getElementById('summaryBloomSub');
+      const summaryTotal = document.getElementById('summaryTotal');
+      const summaryRatioSub = document.getElementById('summaryRatioSub');
+
+      const timerClock = document.getElementById('timerClock');
+      const phaseBadge = document.getElementById('phaseBadge');
+      const phaseBadgeText = document.getElementById('phaseBadgeText');
+      const startPauseBtn = document.getElementById('startPauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+
+      const liveTitle = document.getElementById('liveTitle');
+      const liveDesc = document.getElementById('liveDesc');
+      const liveStagePour = document.getElementById('liveStagePour');
+      const liveScaleTarget = document.getElementById('liveScaleTarget');
+      const liveStepRemaining = document.getElementById('liveStepRemaining');
+      const progressFill = document.getElementById('progressFill');
+      const stepList = document.getElementById('stepList');
+
+      // Audio context (lazy initialized on user interaction)
+      let audioCtx = null;
+      function playChime(isFinal = false) {
+        if (!state.soundOn) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const notes = isFinal ? [523.25, 659.25, 783.99] : [587.33];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.38);
+          });
+        } catch (_) {
+          // Ignore audio errors when blocked
+        }
+      }
+
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.floor(sec));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function computeSchedule() {
+        const totalWater = Math.round(state.coffee * state.ratio);
+        const bloomWater = Math.round(state.coffee * state.bloomMult);
+        const firstTarget = Math.round(totalWater * 0.6);
+        const firstAdd = Math.max(0, firstTarget - bloomWater);
+        const secondAdd = Math.max(0, totalWater - firstTarget);
+
+        const waterMap = [
+          { add: bloomWater, target: bloomWater },
+          { add: firstAdd, target: firstTarget },
+          { add: secondAdd, target: totalWater },
+          { add: 0, target: totalWater }
+        ];
+
+        return {
+          totalWater,
+          bloomWater,
+          steps: STEP_TEMPLATES.map((tpl, i) => ({
+            ...tpl,
+            index: i,
+            add: waterMap[i].add,
+            target: waterMap[i].target,
+            description: tpl.describe(waterMap[i])
+          }))
+        };
+      }
+
+      function getCurrentStepIndex(elapsed) {
+        if (elapsed >= TOTAL_DURATION) return STEP_TEMPLATES.length - 1;
+        for (let i = 0; i < STEP_TEMPLATES.length; i++) {
+          if (elapsed >= STEP_TEMPLATES[i].start && elapsed < STEP_TEMPLATES[i].end) {
+            return i;
+          }
+        }
+        return 0;
+      }
+
+      function renderCalculator() {
+        const { totalWater, bloomWater } = computeSchedule();
+
+        coffeeInput.value = state.coffee;
+        coffeeSlider.value = state.coffee;
+        ratioSlider.value = state.ratio;
+        ratioReadout.textContent = `1:${state.ratio.toFixed(1)}`;
+
+        dosePills.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.dose) === state.coffee);
+        });
+
+        ratioPills.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.ratio) === state.ratio);
+        });
+
+        bloomMultBtns.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.mult) === state.bloomMult);
+        });
+
+        summaryDose.textContent = `${state.coffee} g`;
+        summaryBloom.textContent = `${bloomWater} g`;
+        summaryBloomSub.textContent = `${state.bloomMult}× coffee weight`;
+        summaryTotal.textContent = `${totalWater} g`;
+        summaryRatioSub.textContent = `Ratio 1:${state.ratio.toFixed(1)}`;
+      }
+
+      function renderTimer() {
+        const { steps, totalWater } = computeSchedule();
+        const stepIdx = getCurrentStepIndex(state.elapsed);
+        const activeStep = steps[stepIdx];
+
+        timerClock.textContent = formatTime(state.elapsed);
+
+        const pct = Math.min(100, (state.elapsed / TOTAL_DURATION) * 100);
+        progressFill.style.width = `${pct.toFixed(2)}%`;
+        progressFill.classList.toggle('done', state.completed);
+
+        // Badge & buttons
+        if (state.completed) {
+          phaseBadge.dataset.state = 'done';
+          phaseBadgeText.textContent = 'Brew Complete';
+          startPauseBtn.textContent = 'Restart';
+        } else if (state.running) {
+          phaseBadge.dataset.state = 'active';
+          phaseBadgeText.textContent = activeStep.name;
+          startPauseBtn.textContent = 'Pause';
+        } else if (state.elapsed > 0) {
+          phaseBadge.dataset.state = 'paused';
+          phaseBadgeText.textContent = `Paused · ${activeStep.name}`;
+          startPauseBtn.textContent = 'Resume';
+        } else {
+          phaseBadge.dataset.state = 'ready';
+          phaseBadgeText.textContent = `Ready · ${activeStep.name}`;
+          startPauseBtn.textContent = 'Start';
+        }
+
+        prevStepBtn.disabled = stepIdx === 0 && state.elapsed === 0;
+        nextStepBtn.disabled = state.completed;
+
+        // Live callout
+        if (state.completed) {
+          liveTitle.textContent = 'Brew Complete (3:00)';
+          liveDesc.textContent = `All ${totalWater} g drawn down cleanly. Swirl your carafe and serve.`;
+          liveStagePour.textContent = 'Done';
+          liveScaleTarget.textContent = `${totalWater} g`;
+          liveStepRemaining.textContent = '0:00';
+        } else {
+          const timeRange = `${formatTime(activeStep.start)} – ${formatTime(activeStep.end)}`;
+          const prefix = state.running ? 'Now' : state.elapsed > 0 ? 'Paused' : 'Up Next';
+          liveTitle.textContent = `${prefix}: ${activeStep.name} (${timeRange})`;
+          liveDesc.textContent = activeStep.description;
+          liveStagePour.textContent = activeStep.add > 0 ? `+${activeStep.add} g` : 'Swirl';
+          liveScaleTarget.textContent = `${activeStep.target} g`;
+          const stepRemaining = Math.max(0, Math.ceil(activeStep.end - state.elapsed));
+          liveStepRemaining.textContent = formatTime(stepRemaining);
+        }
+
+        // Render step rows
+        stepList.innerHTML = '';
+        steps.forEach((step, idx) => {
+          const li = document.createElement('li');
+          const isDone = state.completed || state.elapsed >= step.end;
+          const isActive = !state.completed && idx === stepIdx;
+          li.className = 'step-row' + (isActive ? ' is-active' : '') + (isDone ? ' is-done' : '');
+          li.setAttribute('tabindex', '0');
+          li.setAttribute('role', 'button');
+          li.setAttribute('aria-label', `Jump to ${step.name}, ${formatTime(step.start)} to ${formatTime(step.end)}, target ${step.target} grams`);
+          if (isActive) li.setAttribute('aria-current', 'step');
+
+          const statusTag = isDone ? 'Done' : isActive && (state.running || state.elapsed > 0) ? 'Active' : `${step.end - step.start}s`;
+          const addText = step.add > 0 ? `+${step.add} g pour` : 'Drawdown only';
+
+          li.innerHTML = `
+            <div class="step-index">${isDone ? '✓' : idx + 1}</div>
+            <div class="step-time">${formatTime(step.start)} – ${formatTime(step.end)}</div>
+            <div class="step-body">
+              <div class="step-body-title">
+                <span>${step.name}</span>
+                <span class="step-tag">${statusTag}</span>
+              </div>
+              <div class="step-body-desc">${step.description}</div>
+            </div>
+            <div class="step-water">
+              <div class="step-water-target">${step.target} g</div>
+              <div class="step-water-add">${addText}</div>
+            </div>
+          `;
+
+          const jumpHandler = () => jumpToStep(idx);
+          li.addEventListener('click', jumpHandler);
+          li.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              jumpHandler();
+            }
+          });
+          stepList.appendChild(li);
+        });
+      }
+
+      function renderAll() {
+        renderCalculator();
+        renderTimer();
+      }
+
+      function tick(nowMs) {
+        if (!state.running) return;
+        if (state.lastTickMs == null) state.lastTickMs = nowMs;
+        const dt = (nowMs - state.lastTickMs) / 1000;
+        state.lastTickMs = nowMs;
+
+        state.elapsed = Math.min(TOTAL_DURATION, state.elapsed + dt);
+        const currentIdx = getCurrentStepIndex(state.elapsed);
+
+        if (currentIdx !== state.lastStepIndex && state.elapsed < TOTAL_DURATION) {
+          state.lastStepIndex = currentIdx;
+          playChime(false);
+        }
+
+        if (state.elapsed >= TOTAL_DURATION) {
+          state.elapsed = TOTAL_DURATION;
+          state.running = false;
+          state.completed = true;
+          state.lastTickMs = null;
+          playChime(true);
+          renderTimer();
+          return;
+        }
+
+        renderTimer();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function startTimer() {
+        if (state.completed) {
+          state.elapsed = 0;
+          state.completed = false;
+          state.lastStepIndex = 0;
+        }
+        if (state.running) return;
+        state.running = true;
+        state.lastTickMs = performance.now();
+        state.lastStepIndex = getCurrentStepIndex(state.elapsed);
+        renderTimer();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function pauseTimer() {
+        state.running = false;
+        state.lastTickMs = null;
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        renderTimer();
+      }
+
+      function toggleStartPause() {
+        if (state.running) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      }
+
+      function resetTimer() {
+        pauseTimer();
+        state.elapsed = 0;
+        state.completed = false;
+        state.lastStepIndex = 0;
+        renderTimer();
+      }
+
+      function jumpToStep(idx) {
+        const clampedIdx = Math.max(0, Math.min(STEP_TEMPLATES.length - 1, idx));
+        state.elapsed = STEP_TEMPLATES[clampedIdx].start;
+        state.completed = false;
+        state.lastStepIndex = clampedIdx;
+        if (state.running) {
+          state.lastTickMs = performance.now();
+        }
+        renderTimer();
+      }
+
+      function stepBackward() {
+        if (state.completed) {
+          jumpToStep(STEP_TEMPLATES.length - 1);
+          return;
+        }
+        const idx = getCurrentStepIndex(state.elapsed);
+        const currentStart = STEP_TEMPLATES[idx].start;
+        // If >2s into a step, snap to start of current step; otherwise go to previous step
+        if (state.elapsed - currentStart > 2) {
+          jumpToStep(idx);
+        } else {
+          jumpToStep(Math.max(0, idx - 1));
+        }
+      }
+
+      function stepForward() {
+        if (state.completed) return;
+        const idx = getCurrentStepIndex(state.elapsed);
+        if (idx < STEP_TEMPLATES.length - 1) {
+          jumpToStep(idx + 1);
+        } else {
+          pauseTimer();
+          state.elapsed = TOTAL_DURATION;
+          state.completed = true;
+          renderTimer();
+        }
+      }
+
+      // Input handlers
+      function setCoffee(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return;
+        state.coffee = Math.min(50, Math.max(10, Math.round(num)));
+        renderAll();
+      }
+
+      function setRatio(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return;
+        state.ratio = Math.min(17, Math.max(15, Math.round(num * 2) / 2));
+        renderAll();
+      }
+
+      coffeeSlider.addEventListener('input', (e) => setCoffee(e.target.value));
+      coffeeInput.addEventListener('input', (e) => {
+        const raw = e.target.value;
+        if (raw === '') return;
+        const n = Number(raw);
+        if (n >= 10 && n <= 50) setCoffee(n);
+      });
+      coffeeInput.addEventListener('blur', () => {
+        const n = Number(coffeeInput.value);
+        setCoffee(Number.isFinite(n) && n > 0 ? n : 18);
+      });
+
+      ratioSlider.addEventListener('input', (e) => setRatio(e.target.value));
+
+      dosePills.forEach((btn) => {
+        btn.addEventListener('click', () => setCoffee(btn.dataset.dose));
+      });
+
+      ratioPills.forEach((btn) => {
+        btn.addEventListener('click', () => setRatio(btn.dataset.ratio));
+      });
+
+      bloomMultBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.bloomMult = Number(btn.dataset.mult);
+          renderAll();
+        });
+      });
+
+      startPauseBtn.addEventListener('click', toggleStartPause);
+      resetBtn.addEventListener('click', resetTimer);
+      prevStepBtn.addEventListener('click', stepBackward);
+      nextStepBtn.addEventListener('click', stepForward);
+
+      soundToggle.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        soundToggle.setAttribute('aria-pressed', String(state.soundOn));
+        soundIcon.textContent = state.soundOn ? '🔔' : '🔕';
+        soundLabel.textContent = state.soundOn ? 'Chime On' : 'Chime Off';
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        if (e.target && e.target.classList && e.target.classList.contains('step-row')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleStartPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          resetTimer();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepForward();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepBackward();
+        }
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

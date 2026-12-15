@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four Ways to Cook an Egg — Technique, Temps &amp; Timer</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f7f6f3;
+      --bg-hover: rgba(55, 53, 47, 0.06);
+      --bg-active: rgba(55, 53, 47, 0.09);
+      --ink-primary: #37352f;
+      --ink-secondary: #787774;
+      --ink-muted: #9b9a97;
+      --border-hairline: #e9e9e7;
+      --border-strong: #d3d1cb;
+
+      /* Subtle Notion-style muted accents */
+      --amber-ink: #b25e09;
+      --amber-bg: #fbf3db;
+      --sage-ink: #35684d;
+      --sage-bg: #edf3ec;
+      --slate-ink: #2b678a;
+      --slate-bg: #e7f3f8;
+      --rose-ink: #9c3b3b;
+      --rose-bg: #fdebec;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .breadcrumb strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .unit-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .unit-btn.active {
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(55, 53, 47, 0.08);
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .doc-icon {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--amber-bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .doc-subtitle {
+      margin: 0 0 24px;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 660px;
+    }
+
+    /* Notion-style properties grid */
+    .properties-block {
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 0;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .prop-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .prop-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .prop-value {
+      font-size: 13px;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Headings */
+    h2 {
+      margin: 36px 0 12px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Timer Workbench Card */
+    .timer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .timer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-bottom: 16px;
+    }
+
+    .timer-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .timer-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .badge-amber { background: var(--amber-bg); color: var(--amber-ink); }
+    .badge-sage { background: var(--sage-bg); color: var(--sage-ink); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-ink); }
+    .badge-rose { background: var(--rose-bg); color: var(--rose-ink); }
+    .badge-neutral { background: rgba(55, 53, 47, 0.08); color: var(--ink-secondary); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .preset-btn.active {
+      border-color: var(--ink-primary);
+      background: var(--bg-page);
+      box-shadow: inset 0 0 0 1px var(--ink-primary);
+    }
+
+    .preset-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .timer-main {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .timer-clock-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 48px;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .timer-display.done {
+      color: var(--sage-ink);
+    }
+
+    .timer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary:hover {
+      background: #24231f;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 4px 8px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .timer-controls-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border-hairline);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ink-primary);
+      transition: width 0.25s linear, background-color 0.2s ease;
+    }
+
+    .progress-fill.done {
+      background: var(--sage-ink);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      min-width: 80px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .timer-cue {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: var(--bg-page);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-cue strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Segmented Method Tabs */
+    .method-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 4px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .method-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .method-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.12s ease, background-color 0.12s ease;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .method-tab:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .method-tab.active {
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    /* Method Detail View */
+    .method-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .method-summary {
+      margin: 4px 0 0;
+      color: var(--ink-secondary);
+      font-size: 15px;
+      max-width: 640px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .spec-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .spec-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin-bottom: 3px;
+    }
+
+    .spec-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Sub-variant selector (e.g., Soft-boiled doneness) */
+    .subvariant-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .subvariant-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-right: 4px;
+    }
+
+    .subvariant-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .subvariant-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .subvariant-btn.active {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border-color: rgba(178, 94, 9, 0.3);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel-box {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--bg-page);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 12px;
+    }
+
+    .simple-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .simple-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-hairline);
+    }
+
+    .simple-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .simple-list .qty {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* Interactive Checklist Steps */
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .step-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .step-item.checked {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+    }
+
+    .step-item.checked .step-text strong {
+      text-decoration: line-through;
+      color: var(--ink-secondary);
+    }
+
+    .step-checkbox {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--ink-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      min-width: 18px;
+    }
+
+    .step-text {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .step-text strong {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Notion Callout */
+    .callout {
+      margin-top: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--amber-ink);
+    }
+
+    .callout-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-primary);
+    }
+
+    .callout-body strong {
+      font-weight: 600;
+    }
+
+    .callout-notes {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+    }
+
+    .callout-notes li {
+      margin-bottom: 4px;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-weight: 500;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.active-row {
+      background: var(--bg-surface);
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Notion Toggle Sections */
+    .toggle-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    details.notion-toggle {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      background: var(--bg-page);
+    }
+
+    details.notion-toggle[open] {
+      background: var(--bg-surface);
+    }
+
+    details.notion-toggle summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    details.notion-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .toggle-arrow {
+      display: inline-block;
+      transition: transform 0.15s ease;
+      color: var(--ink-secondary);
+      font-size: 11px;
+    }
+
+    details.notion-toggle[open] .toggle-arrow {
+      transform: rotate(90deg);
+    }
+
+    .toggle-content {
+      padding: 8px 0 4px 19px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--slate-ink);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 10px 16px;
+      }
+
+      .page {
+        padding: 24px 16px 60px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .properties-block {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timer-card {
+        padding: 16px;
+      }
+
+      .timer-main {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .timer-display {
+        font-size: 40px;
+      }
+
+      .specs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="breadcrumb">
+        <span>Kitchen Notes</span>
+        <span>/</span>
+        <strong>Four Ways to Cook an Egg</strong>
+      </div>
+      <div class="topbar-controls">
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" class="unit-btn active" id="unit-f" data-unit="F">°F</button>
+          <button type="button" class="unit-btn" id="unit-c" data-unit="C">°C</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="doc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3C8.5 3 6 8.2 6 13.2C6 17.5 8.686 21 12 21C15.314 21 18 17.5 18 13.2C18 8.2 15.5 3 12 3Z" fill="#FDE68A" stroke="#B25E09" stroke-width="1.6"/>
+        <circle cx="12" cy="14.2" r="3.2" fill="#D97706"/>
+      </svg>
+    </div>
+
+    <h1>Four Ways to Cook an Egg</h1>
+    <p class="doc-subtitle">
+      A practical reference for mastering soft-boiled, poached, scrambled, and French omelette eggs — built around repeatable temperatures, precise timing, and heat control.
+    </p>
+
+    <div class="properties-block">
+      <div class="prop-item">
+        <span class="prop-label">Methods</span>
+        <span class="prop-value">4 Classic</span>
+      </div>
+      <div class="prop-item">
+        <span class="prop-label">Egg Standard</span>
+        <span class="prop-value">Large (57g)</span>
+      </div>
+      <div class="prop-item">
+        <span class="prop-label">White Sets</span>
+        <span class="prop-value" data-temp-f="144-180">144–180°F</span>
+      </div>
+      <div class="prop-item">
+        <span class="prop-label">Yolk Thickens</span>
+        <span class="prop-value" data-temp-f="149-158">149–158°F</span>
+      </div>
+    </div>
+
+    <!-- Interactive Timer Workbench -->
+    <section class="timer-card" aria-label="Egg Countdown Timer">
+      <div class="timer-header">
+        <div class="timer-title-wrap">
+          <span class="timer-title">Interactive Cook Timer</span>
+          <span class="badge badge-amber" id="timer-preset-badge">Soft-Boiled (Jammy) · 06:30</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="sound-toggle" aria-pressed="true">
+          <span id="sound-label">Chime: On</span>
+        </button>
+      </div>
+
+      <div class="preset-row" role="group" aria-label="Timer presets">
+        <button type="button" class="preset-btn active" data-preset="soft-boiled">
+          Soft-Boiled <span class="preset-time">06:30</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="poached">
+          Poached <span class="preset-time">03:00</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="scrambled">
+          Scrambled <span class="preset-time">04:00</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="omelette">
+          French Omelette <span class="preset-time">02:30</span>
+        </button>
+      </div>
+
+      <div class="timer-main">
+        <div class="timer-clock-area">
+          <div class="timer-display" id="timer-display" aria-live="polite">06:30</div>
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" id="timer-start">Start</button>
+            <button type="button" class="btn" id="timer-reset">Reset</button>
+            <button type="button" class="btn" id="timer-minus">-15s</button>
+            <button type="button" class="btn" id="timer-plus">+15s</button>
+          </div>
+        </div>
+
+        <div class="timer-controls-right">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="timer-progress"></div>
+          </div>
+
+          <div class="slider-row">
+            <label for="duration-slider" class="slider-label">Adjust duration</label>
+            <input type="range" id="duration-slider" min="30" max="600" step="15" value="390" />
+            <span class="preset-time" id="slider-readout">06:30</span>
+          </div>
+
+          <div class="timer-cue">
+            <span id="timer-cue-text"><strong>Ready:</strong> Lower fridge-cold eggs gently into simmering water, then start the timer.</span>
+            <span class="badge badge-neutral" id="timer-status">Idle</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method Tabs -->
+    <h2>Method Guide</h2>
+    <div class="method-tabs" role="tablist" aria-label="Cooking methods">
+      <button type="button" class="method-tab active" role="tab" aria-selected="true" data-method="soft-boiled">
+        Soft-Boiled
+      </button>
+      <button type="button" class="method-tab" role="tab" aria-selected="false" data-method="poached">
+        Poached
+      </button>
+      <button type="button" class="method-tab" role="tab" aria-selected="false" data-method="scrambled">
+        Scrambled
+      </button>
+      <button type="button" class="method-tab" role="tab" aria-selected="false" data-method="omelette">
+        French Omelette
+      </button>
+    </div>
+
+    <section id="method-detail" aria-live="polite"></section>
+
+    <!-- Comparison Matrix -->
+    <h2>At-a-Glance Comparison</h2>
+    <p style="margin: 0 0 10px; font-size: 14px; color: var(--ink-secondary);">
+      Click any row to load that method and set the timer preset.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Cook Time</th>
+            <th>Medium &amp; Temp</th>
+            <th>Target Yolk</th>
+            <th>Primary Motion</th>
+          </tr>
+        </thead>
+        <tbody id="comparison-body">
+          <tr data-row-method="soft-boiled" class="active-row">
+            <td><strong>Soft-Boiled</strong></td>
+            <td class="mono-cell">6:30</td>
+            <td class="mono-cell" data-temp-f="190-200">Simmer · 190–200°F</td>
+            <td>Jammy, set outer edge</td>
+            <td>Ice bath shock immediately</td>
+          </tr>
+          <tr data-row-method="poached">
+            <td><strong>Poached</strong></td>
+            <td class="mono-cell">3:00</td>
+            <td class="mono-cell" data-temp-f="180-185">Sub-simmer · 180–185°F</td>
+            <td>Warm &amp; liquid</td>
+            <td>Strain loose white; gentle swirl</td>
+          </tr>
+          <tr data-row-method="scrambled">
+            <td><strong>Scrambled</strong></td>
+            <td class="mono-cell">4:00</td>
+            <td class="mono-cell" data-temp-f="250-275">Low pan · 250–275°F</td>
+            <td>Creamy, soft curds</td>
+            <td>Steady folding; off-heat cycles</td>
+          </tr>
+          <tr data-row-method="omelette">
+            <td><strong>French Omelette</strong></td>
+            <td class="mono-cell">2:30</td>
+            <td class="mono-cell" data-temp-f="300-325">Med-low pan · 300–325°F</td>
+            <td>Custardy interior, no color</td>
+            <td>Vigorous stir + pan shake, then roll</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Collapsible Notion Toggles -->
+    <h2>Core Principles</h2>
+    <div class="toggle-group">
+      <details class="notion-toggle">
+        <summary><span class="toggle-arrow">▶</span> Why egg freshness matters most for poaching</summary>
+        <div class="toggle-content">
+          As an egg ages, its thick albumen (the inner white) breaks down into watery outer white. For poaching, fresh eggs cling tightly around the yolk instead of feathering into wisps. If using older eggs, strain each cracked egg through a fine-mesh sieve for 15 seconds before poaching to drain off the thin white.
+        </div>
+      </details>
+
+      <details class="notion-toggle">
+        <summary><span class="toggle-arrow">▶</span> Residual heat and carryover cooking</summary>
+        <div class="toggle-content">
+          Eggs continue cooking after leaving the heat source. Pull scrambled eggs and French omelettes when they still look slightly glossy and underdone (~85% set); they finish setting on the plate in 20–30 seconds. Soft-boiled eggs require an immediate 2-minute ice bath to stop carryover heat and shrink the membrane for clean peeling.
+        </div>
+      </details>
+
+      <details class="notion-toggle">
+        <summary><span class="toggle-arrow">▶</span> When to salt eggs</summary>
+        <div class="toggle-content">
+          For scrambled eggs and French omelettes, salting 10–15 minutes before cooking dissolves proteins slightly, helping the eggs retain moisture and stay tender rather than weeping water on the plate. Never salt poaching water — it causes the whites to disperse; use a splash of mild white vinegar instead.
+        </div>
+      </details>
+    </div>
+
+    <footer>
+      <span>Times calibrated for cold, large eggs (57g) at sea level.</span>
+      <span>Shortcut: Press Space to start/pause timer.</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const METHODS = {
+        "soft-boiled": {
+          id: "soft-boiled",
+          name: "Soft-Boiled",
+          badgeClass: "badge-amber",
+          badgeText: "Shell-On",
+          defaultSeconds: 390,
+          summary: "Set, tender whites with a custard-jammy yolk. Starting with hot water removes stove power variability and makes peeling predictable.",
+          mediumTempF: "190-200",
+          mediumLabel: "Gentle Simmer",
+          targetTempF: "149",
+          heatLevel: "Med → Low",
+          ingredients: [
+            { item: "Large eggs (straight from fridge)", qty: "1–4" },
+            { item: "Water (enough to submerge by 1 in)", qty: "1.5 qt" },
+            { item: "Ice + cold water (for shock bath)", qty: "1 bowl" },
+            { item: "Flaky sea salt & pepper", qty: "to taste" }
+          ],
+          subvariants: [
+            { id: "runny", label: "5:30 Runny", seconds: 330 },
+            { id: "jammy", label: "6:30 Jammy (Classic)", seconds: 390 },
+            { id: "custard", label: "7:30 Firm Custard", seconds: 450 }
+          ],
+          steps: [
+            { title: "Bring water to a boil", detail: "Fill a saucepan with enough water to cover the eggs by 1 inch. Bring to a rolling boil, then lower heat slightly so bubbles are steady but gentle." },
+            { title: "Lower cold eggs gently", detail: "Use a slotted spoon to lower fridge-cold eggs into the water one by one so they don't crack against the bottom." },
+            { title: "Maintain a gentle simmer", detail: "Keep the water around {T:190-200} rather than a violent boil, which bounces eggs and toughens whites." },
+            { title: "Shock in an ice bath", detail: "When the timer finishes, transfer eggs immediately into ice water for at least 2 minutes to halt carryover heat." },
+            { title: "Peel under water", detail: "Tap gently all over on the counter and peel starting from the wider air-pocket end; dipping in water helps lift the membrane." }
+          ],
+          notes: [
+            "Cold-start timing varies wildly by burner and pot mass; hot-start timing is consistent within ±10 seconds.",
+            "Steaming eggs over 1 inch of boiling water yields the exact same 6:30 jammy result and uses less energy.",
+            "At high altitude (>3,500 ft / 1,000 m), water boils cooler — add 30–45 seconds."
+          ],
+          cues: {
+            idle: "Lower fridge-cold eggs gently into simmering water ({T:190-200}), then start the timer.",
+            mid: "Keep heat at a gentle simmer — rapid boiling cracks shells.",
+            late: "Prepare an ice water bath so you can shock the eggs right at 00:00.",
+            done: "Transfer eggs straight into ice water for 2 minutes!"
+          }
+        },
+        "poached": {
+          id: "poached",
+          name: "Poached",
+          badgeClass: "badge-slate",
+          badgeText: "Sub-Simmer",
+          defaultSeconds: 180,
+          summary: "Silky, compact whites cradling an intact, warm liquid yolk. Straining off watery albumen and keeping water below a boil prevents wisps.",
+          mediumTempF: "180-185",
+          mediumLabel: "Barely Trembling",
+          targetTempF: "145",
+          heatLevel: "Low",
+          ingredients: [
+            { item: "Fresh large eggs", qty: "1–2" },
+            { item: "Water (3 inches deep in wide pan)", qty: "2 qt" },
+            { item: "Distilled white vinegar", qty: "1 tbsp" },
+            { item: "Fine-mesh strainer + ramekin", qty: "1 set" }
+          ],
+          steps: [
+            { title: "Strain each egg first", detail: "Crack an egg into a fine-mesh sieve over a bowl for 15 seconds to drain watery outer white, then tip into a small ramekin." },
+            { title: "Heat water to sub-simmer", detail: "Bring 3 inches of water and vinegar to {T:180-185}: tiny pearl bubbles on the pan bottom, no rolling boil." },
+            { title: "Slip the egg in gently", detail: "Give the water a slow, gentle stir (optional for single eggs) and dip the ramekin lip just into the water to slide the egg in." },
+            { title: "Poach undisturbed for 3 minutes", detail: "Keep heat low so bubbles don't break the surface. The white will wrap smoothly around the yolk." },
+            { title: "Lift and blot dry", detail: "Use a slotted spoon to lift the egg out and rest the spoon briefly on a paper towel before plating." }
+          ],
+          notes: [
+            "1 tablespoon of vinegar per 2 quarts speeds protein coagulation without leaving a sour taste.",
+            "Skip aggressive whirlpools if poaching multiple eggs — a calm, barely trembling bath works better for 2–4 at once.",
+            "Poached eggs can be held in cold water for up to 24 hours and reheated in warm water ({T:150}) for 45 seconds."
+          ],
+          cues: {
+            idle: "Strain the watery white, bring water to {T:180-185}, slip egg in, and start timer.",
+            mid: "Watch the water: keep it barely trembling with no rolling bubbles.",
+            late: "Check firmness by nudging the white gently with a slotted spoon.",
+            done: "Lift out with a slotted spoon and blot briefly on a clean towel!"
+          }
+        },
+        "scrambled": {
+          id: "scrambled",
+          name: "Scrambled",
+          badgeClass: "badge-sage",
+          badgeText: "Low & Slow",
+          defaultSeconds: 240,
+          summary: "Soft, glossy curds with creamy texture and zero browning. Controlled low heat and brief off-heat cycles keep moisture locked inside the curds.",
+          mediumTempF: "250-275",
+          mediumLabel: "Low Nonstick Pan",
+          targetTempF: "155",
+          heatLevel: "Low",
+          ingredients: [
+            { item: "Large eggs", qty: "3" },
+            { item: "Unsalted butter (divided)", qty: "1 tbsp" },
+            { item: "Kosher salt", qty: "1/4 tsp" },
+            { item: "Crème fraîche or cold butter knob", qty: "1 tsp" }
+          ],
+          steps: [
+            { title: "Whisk thoroughly with salt", detail: "Beat eggs and salt with a fork until completely uniform with no streaks of clear white; let sit 5–10 minutes if time allows." },
+            { title: "Melt butter gently", detail: "Warm an 8-inch nonstick skillet over low heat ({T:250-275}) and melt half the butter until foaming subsides without browning." },
+            { title: "Sweep slowly with a silicone spatula", detail: "Pour in eggs. Wait 15 seconds until edges set, then sweep slowly across the pan bottom to form soft, ribbon-like curds." },
+            { title: "Cycle pan off heat", detail: "Every 30–40 seconds, lift the pan off the burner while continuing to fold so the pan doesn't overheat." },
+            { title: "Finish glossy off-heat", detail: "Remove from heat when curds are 85% set and still glossy; fold in remaining cold butter or crème fraîche to halt cooking." }
+          ],
+          notes: [
+            "Don't add milk or water — extra liquid weeps out on the plate as proteins tighten. Fat (butter or cream) gives real creaminess.",
+            "Smaller pans (8-inch for 3 eggs) retain depth so the eggs cook evenly without drying out into thin sheets.",
+            "Pulling early is essential: residual heat finishes the last 15% on the warm plate."
+          ],
+          cues: {
+            idle: "Pour whisked eggs into gently foaming butter over low heat ({T:250-275}) and start timer.",
+            mid: "Sweep slowly from edges to center; lift pan off heat briefly if curds set too fast.",
+            late: "Almost there — prepare to pull off the burner while eggs still glisten.",
+            done: "Take off heat immediately, fold in cold butter/crème fraîche, and plate!"
+          }
+        },
+        "omelette": {
+          id: "omelette",
+          name: "French Omelette",
+          badgeClass: "badge-rose",
+          badgeText: "Fast & Pale",
+          defaultSeconds: 150,
+          summary: "Smooth, pale-gold exterior with zero browning and a tender, softly scrambled interior. Speed comes from constant agitation in the first minute.",
+          mediumTempF: "300-325",
+          mediumLabel: "Med-Low Pan",
+          targetTempF: "150",
+          heatLevel: "Med-Low",
+          ingredients: [
+            { item: "Large eggs (room temp preferred)", qty: "3" },
+            { item: "Unsalted butter", qty: "1.5 tbsp" },
+            { item: "Fine salt & white pepper", qty: "1/4 tsp" },
+            { item: "Minced fresh chives", qty: "1 tbsp" }
+          ],
+          steps: [
+            { title: "Beat eggs ultra-smooth", detail: "Whisk eggs, salt, and white pepper vigorously with a fork until completely homogeneous (strain if needed for silky perfection)." },
+            { title: "Coat pan with foaming butter", detail: "Heat an 8-inch sloped nonstick pan over medium-low ({T:300-325}). Melt butter until foaming covers the surface, before any browning." },
+            { title: "Stir fast + shake the pan", detail: "Pour eggs in. Use chopsticks or a silicone spatula to stir rapidly in circles while shaking the pan back and forth for 45 seconds until fine curds form." },
+            { title: "Smooth and set the skin", detail: "Spread the custardy mass evenly, sprinkle chives down the center, and let sit undisturbed off-heat for 15 seconds to set a thin bottom skin." },
+            { title: "Roll onto the plate", detail: "Tilt the pan at 45°, fold the upper third toward the center, tap the handle to roll it onto a warm plate seam-side down, and brush with butter." }
+          ],
+          notes: [
+            "Stirring + shaking simultaneously builds tiny, velvety curds while keeping the outside completely smooth and pale.",
+            "A flared, sloped nonstick skillet makes the final roll effortless compared to straight-sided pans.",
+            "Any brown spots mean the pan was too hot or the eggs sat still too long before rolling."
+          ],
+          cues: {
+            idle: "Pour beaten eggs into foaming butter ({T:300-325}) and start timer immediately.",
+            mid: "Keep stirring rapidly while shaking the pan to form fine, creamy curds.",
+            late: "Smooth the surface, let sit 15 seconds to set the thin outer skin, then tilt & roll.",
+            done: "Roll seam-side down onto a warm plate and brush lightly with butter!"
+          }
+        }
+      };
+
+      // State
+      let currentUnit = "F";
+      let activeMethodId = "soft-boiled";
+      let activeSoftVariantId = "jammy";
+      let presetTotalSeconds = METHODS["soft-boiled"].defaultSeconds;
+      let remainingSeconds = presetTotalSeconds;
+      let timerInterval = null;
+      let isRunning = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      // Track checked steps per method
+      const checkedSteps = {
+        "soft-boiled": {},
+        "poached": {},
+        "scrambled": {},
+        "omelette": {}
+      };
+
+      // DOM elements
+      const unitFBtn = document.getElementById("unit-f");
+      const unitCBtn = document.getElementById("unit-c");
+      const timerDisplay = document.getElementById("timer-display");
+      const timerStartBtn = document.getElementById("timer-start");
+      const timerResetBtn = document.getElementById("timer-reset");
+      const timerMinusBtn = document.getElementById("timer-minus");
+      const timerPlusBtn = document.getElementById("timer-plus");
+      const durationSlider = document.getElementById("duration-slider");
+      const sliderReadout = document.getElementById("slider-readout");
+      const timerProgress = document.getElementById("timer-progress");
+      const timerCueText = document.getElementById("timer-cue-text");
+      const timerStatus = document.getElementById("timer-status");
+      const timerPresetBadge = document.getElementById("timer-preset-badge");
+      const soundToggleBtn = document.getElementById("sound-toggle");
+      const soundLabel = document.getElementById("sound-label");
+      const methodDetailEl = document.getElementById("method-detail");
+
+      // Utilities
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.round(sec));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function fToC(f) {
+        return Math.round(((f - 32) * 5) / 9);
+      }
+
+      function formatTempDisplay(tempFStr) {
+        if (currentUnit === "F") {
+          return tempFStr.replace("-", "–") + "°F";
+        }
+        if (tempFStr.includes("-")) {
+          const [low, high] = tempFStr.split("-").map(Number);
+          return fToC(low) + "–" + fToC(high) + "°C";
+        }
+        return fToC(Number(tempFStr)) + "°C";
+      }
+
+      function interpolateTemps(str) {
+        return str.replace(/\{T:([0-9-]+)\}/g, (_, range) => formatTempDisplay(range));
+      }
+
+      function updateStaticTemps() {
+        document.querySelectorAll("[data-temp-f]").forEach((el) => {
+          const raw = el.getAttribute("data-temp-f");
+          const prefix = el.textContent.includes("·")
+            ? el.textContent.split("·")[0].trim() + " · "
+            : "";
+          el.textContent = prefix + formatTempDisplay(raw);
+        });
+      }
+
+      function playChime() {
+        if (!soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const notes = [587.33, 880, 1174.66];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.7);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 0.75);
+          });
+        } catch (err) {
+          // Audio unavailable
+        }
+      }
+
+      // Timer Logic
+      function updateTimerUI() {
+        timerDisplay.textContent = formatTime(remainingSeconds);
+        sliderReadout.textContent = formatTime(presetTotalSeconds);
+        durationSlider.value = String(Math.min(600, Math.max(30, presetTotalSeconds)));
+
+        const elapsed = presetTotalSeconds - remainingSeconds;
+        const pct = presetTotalSeconds > 0 ? Math.min(100, Math.max(0, (elapsed / presetTotalSeconds) * 100)) : 0;
+        timerProgress.style.width = pct.toFixed(1) + "%";
+
+        const m = METHODS[activeMethodId];
+        let variantSuffix = "";
+        if (activeMethodId === "soft-boiled") {
+          const v = m.subvariants.find((sv) => sv.seconds === presetTotalSeconds);
+          if (v) variantSuffix = " (" + v.label.split(" ")[1] + ")";
+        }
+        timerPresetBadge.textContent = m.name + variantSuffix + " · " + formatTime(presetTotalSeconds);
+        timerPresetBadge.className = "badge " + m.badgeClass;
+
+        if (remainingSeconds === 0) {
+          timerDisplay.classList.add("done");
+          timerProgress.classList.add("done");
+          timerStatus.textContent = "Complete";
+          timerStatus.className = "badge badge-sage";
+          timerCueText.innerHTML = "<strong>Done:</strong> " + interpolateTemps(m.cues.done);
+          timerStartBtn.textContent = "Start";
+        } else {
+          timerDisplay.classList.remove("done");
+          timerProgress.classList.remove("done");
+          if (isRunning) {
+            timerStatus.textContent = "Running";
+            timerStatus.className = "badge badge-amber";
+            timerStartBtn.textContent = "Pause";
+            if (pct < 60) {
+              timerCueText.innerHTML = "<strong>Active:</strong> " + interpolateTemps(m.cues.mid);
+            } else {
+              timerCueText.innerHTML = "<strong>Final stretch:</strong> " + interpolateTemps(m.cues.late);
+            }
+          } else {
+            timerStatus.textContent = remainingSeconds < presetTotalSeconds ? "Paused" : "Idle";
+            timerStatus.className = "badge badge-neutral";
+            timerStartBtn.textContent = remainingSeconds < presetTotalSeconds ? "Resume" : "Start";
+            timerCueText.innerHTML = "<strong>Ready:</strong> " + interpolateTemps(m.cues.idle);
+          }
+        }
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        isRunning = false;
+      }
+
+      function startTimer() {
+        if (remainingSeconds <= 0) {
+          remainingSeconds = presetTotalSeconds;
+        }
+        if (isRunning) return;
+        isRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          remainingSeconds -= 1;
+          if (remainingSeconds <= 0) {
+            remainingSeconds = 0;
+            stopTimer();
+            updateTimerUI();
+            playChime();
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function toggleTimer() {
+        if (isRunning) {
+          stopTimer();
+          updateTimerUI();
+        } else {
+          startTimer();
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        remainingSeconds = presetTotalSeconds;
+        updateTimerUI();
+      }
+
+      function setPreset(methodId, customSeconds) {
+        stopTimer();
+        activeMethodId = methodId;
+        const m = METHODS[methodId];
+        presetTotalSeconds = typeof customSeconds === "number" ? customSeconds : m.defaultSeconds;
+        remainingSeconds = presetTotalSeconds;
+
+        // Highlight preset buttons
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-preset") === methodId);
+        });
+
+        // Highlight comparison rows
+        document.querySelectorAll("#comparison-body tr").forEach((row) => {
+          row.classList.toggle("active-row", row.getAttribute("data-row-method") === methodId);
+        });
+
+        // Highlight tabs
+        document.querySelectorAll(".method-tab").forEach((tab) => {
+          const isMatch = tab.getAttribute("data-method") === methodId;
+          tab.classList.toggle("active", isMatch);
+          tab.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+
+        renderMethodDetail();
+        updateTimerUI();
+      }
+
+      // Render Method Detail
+      function renderMethodDetail() {
+        const m = METHODS[activeMethodId];
+        const checkedMap = checkedSteps[activeMethodId] || {};
+
+        let subvariantHtml = "";
+        if (m.subvariants) {
+          subvariantHtml = `
+            <div class="subvariant-bar" role="group" aria-label="Soft-boiled yolk doneness">
+              <span class="subvariant-label">Yolk doneness:</span>
+              ${m.subvariants
+                .map(
+                  (sv) => `
+                  <button type="button" class="subvariant-btn ${sv.id === activeSoftVariantId ? "active" : ""}" data-subvariant="${sv.id}" data-seconds="${sv.seconds}">
+                    ${sv.label}
+                  </button>`
+                )
+                .join("")}
+            </div>
+          `;
+        }
+
+        const displaySeconds =
+          activeMethodId === "soft-boiled"
+            ? (m.subvariants.find((v) => v.id === activeSoftVariantId) || { seconds: m.defaultSeconds }).seconds
+            : m.defaultSeconds;
+
+        methodDetailEl.innerHTML = `
+          <div class="method-header">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:20px;">${m.name} Eggs</h3>
+                <span class="badge ${m.badgeClass}">${m.badgeText}</span>
+              </div>
+              <p class="method-summary">${m.summary}</p>
+            </div>
+            <button type="button" class="btn" id="load-preset-btn">
+              Load ${formatTime(displaySeconds)} in Timer
+            </button>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-box">
+              <div class="spec-label">Cook Time</div>
+              <div class="spec-val">${formatTime(displaySeconds)}</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-label">${m.mediumLabel}</div>
+              <div class="spec-val">${formatTempDisplay(m.mediumTempF)}</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-label">Target Yolk</div>
+              <div class="spec-val">${formatTempDisplay(m.targetTempF)}</div>
+            </div>
+            <div class="spec-box">
+              <div class="spec-label">Burner Setting</div>
+              <div class="spec-val">${m.heatLevel}</div>
+            </div>
+          </div>
+
+          ${subvariantHtml}
+
+          <div class="two-col">
+            <div class="panel-box">
+              <h4 class="panel-title">Ingredients &amp; Setup</h4>
+              <ul class="simple-list">
+                ${m.ingredients
+                  .map(
+                    (ing) => `
+                  <li>
+                    <span>${ing.item}</span>
+                    <span class="qty">${ing.qty}</span>
+                  </li>`
+                  )
+                  .join("")}
+              </ul>
+            </div>
+
+            <div class="panel-box">
+              <h4 class="panel-title">Step-by-Step Checklist</h4>
+              <ol class="step-list">
+                ${m.steps
+                  .map((step, idx) => {
+                    const isChecked = !!checkedMap[idx];
+                    return `
+                      <li class="step-item ${isChecked ? "checked" : ""}" data-step-idx="${idx}">
+                        <input type="checkbox" class="step-checkbox" id="step-${m.id}-${idx}" ${isChecked ? "checked" : ""} />
+                        <span class="step-num">${idx + 1}.</span>
+                        <label for="step-${m.id}-${idx}" class="step-text" style="cursor:pointer;">
+                          <strong>${step.title}:</strong> ${interpolateTemps(step.detail)}
+                        </label>
+                      </li>`;
+                  })
+                  .join("")}
+              </ol>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div class="callout-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+              </svg>
+            </div>
+            <div class="callout-body">
+              <strong>Technique Notes</strong>
+              <ul class="callout-notes">
+                ${m.notes.map((n) => `<li>${interpolateTemps(n)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+
+        // Bind subvariant buttons if present
+        methodDetailEl.querySelectorAll("[data-subvariant]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSoftVariantId = btn.getAttribute("data-subvariant");
+            const sec = Number(btn.getAttribute("data-seconds"));
+            setPreset("soft-boiled", sec);
+          });
+        });
+
+        // Load into timer button
+        const loadBtn = document.getElementById("load-preset-btn");
+        if (loadBtn) {
+          loadBtn.addEventListener("click", () => {
+            setPreset(activeMethodId, displaySeconds);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+
+        // Checklist interactivity
+        methodDetailEl.querySelectorAll(".step-checkbox").forEach((cb) => {
+          cb.addEventListener("change", (e) => {
+            const li = e.target.closest(".step-item");
+            const idx = Number(li.getAttribute("data-step-idx"));
+            checkedSteps[activeMethodId][idx] = e.target.checked;
+            li.classList.toggle("checked", e.target.checked);
+          });
+        });
+      }
+
+      // Event Listeners
+      unitFBtn.addEventListener("click", () => {
+        currentUnit = "F";
+        unitFBtn.classList.add("active");
+        unitCBtn.classList.remove("active");
+        updateStaticTemps();
+        renderMethodDetail();
+        updateTimerUI();
+      });
+
+      unitCBtn.addEventListener("click", () => {
+        currentUnit = "C";
+        unitCBtn.classList.add("active");
+        unitFBtn.classList.remove("active");
+        updateStaticTemps();
+        renderMethodDetail();
+        updateTimerUI();
+      });
+
+      timerStartBtn.addEventListener("click", toggleTimer);
+      timerResetBtn.addEventListener("click", resetTimer);
+
+      timerMinusBtn.addEventListener("click", () => {
+        remainingSeconds = Math.max(15, remainingSeconds - 15);
+        if (!isRunning && remainingSeconds > presetTotalSeconds) {
+          presetTotalSeconds = remainingSeconds;
+        }
+        updateTimerUI();
+      });
+
+      timerPlusBtn.addEventListener("click", () => {
+        remainingSeconds = Math.min(600, remainingSeconds + 15);
+        if (remainingSeconds > presetTotalSeconds) {
+          presetTotalSeconds = remainingSeconds;
+        }
+        updateTimerUI();
+      });
+
+      durationSlider.addEventListener("input", (e) => {
+        stopTimer();
+        const val = Number(e.target.value);
+        presetTotalSeconds = val;
+        remainingSeconds = val;
+        updateTimerUI();
+      });
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundLabel.textContent = soundEnabled ? "Chime: On" : "Chime: Off";
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const method = btn.getAttribute("data-preset");
+          if (method === "soft-boiled") {
+            const v = METHODS["soft-boiled"].subvariants.find((s) => s.id === activeSoftVariantId);
+            setPreset("soft-boiled", v ? v.seconds : 390);
+          } else {
+            setPreset(method);
+          }
+        });
+      });
+
+      document.querySelectorAll(".method-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const method = tab.getAttribute("data-method");
+          if (method === "soft-boiled") {
+            const v = METHODS["soft-boiled"].subvariants.find((s) => s.id === activeSoftVariantId);
+            setPreset("soft-boiled", v ? v.seconds : 390);
+          } else {
+            setPreset(method);
+          }
+        });
+      });
+
+      document.querySelectorAll("#comparison-body tr").forEach((row) => {
+        row.addEventListener("click", () => {
+          const method = row.getAttribute("data-row-method");
+          if (method === "soft-boiled") {
+            const v = METHODS["soft-boiled"].subvariants.find((s) => s.id === activeSoftVariantId);
+            setPreset("soft-boiled", v ? v.seconds : 390);
+          } else {
+            setPreset(method);
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && !e.repeat) {
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (!["BUTTON", "INPUT", "SUMMARY", "A", "TEXTAREA", "SELECT"].includes(tag)) {
+            e.preventDefault();
+            toggleTimer();
+          }
+        }
+      });
+
+      // Initialize
+      updateStaticTemps();
+      renderMethodDetail();
+      updateTimerUI();
+    })();
+  </script>
+</body>
+</html>

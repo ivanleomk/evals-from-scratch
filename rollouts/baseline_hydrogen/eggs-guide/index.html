@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Four Ways to Cook an Egg — Interactive Culinary Guide &amp; Timer</title>
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --bg-alt: #F2EBDD;
+      --card: #FFFDF8;
+      --ink: #1E1B18;
+      --ink-muted: #625A50;
+      --border: #E4DCCD;
+      --border-strong: #CFC3AF;
+      --yolk: #E59A24;
+      --yolk-bright: #F4B942;
+      --yolk-soft: #FDF1D6;
+      --terracotta: #C25934;
+      --terracotta-soft: #F9E8E1;
+      --sage: #4F6D52;
+      --sage-soft: #E8F0E8;
+      --slate: #3B5568;
+      --slate-soft: #E6EEF3;
+      --shadow-sm: 0 2px 8px rgba(30, 27, 24, 0.05);
+      --shadow-md: 0 10px 30px rgba(30, 27, 24, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 246, 238, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFD773, var(--yolk));
+      box-shadow: 0 0 0 4px #FFFDF8, 0 0 0 5px var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-alt);
+      color: var(--ink);
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .unit-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Hero + Interactive Timer Workbench */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 36px;
+    }
+
+    .hero-intro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 34px 34px 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.6vw, 2.95rem);
+      line-height: 1.12;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-lead {
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      margin: 0 0 24px;
+      max-width: 56ch;
+    }
+
+    .method-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .quick-card {
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: inherit;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-card.active {
+      background: var(--yolk-soft);
+      border-color: var(--yolk);
+      box-shadow: 0 0 0 1px var(--yolk);
+    }
+
+    .quick-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .quick-meta {
+      min-width: 0;
+    }
+
+    .quick-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+      display: block;
+    }
+
+    .quick-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Interactive Timer Panel */
+    .timer-panel {
+      background: #1E1B18;
+      color: #FAF6EE;
+      border-radius: var(--radius);
+      padding: 26px 26px 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timer-panel.timer-finished {
+      animation: pulseFinish 1.1s ease-in-out 3;
+    }
+
+    @keyframes pulseFinish {
+      0%, 100% { box-shadow: 0 10px 30px rgba(30, 27, 24, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 185, 66, 0.65), 0 10px 36px rgba(229, 154, 36, 0.45); }
+    }
+
+    .timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .timer-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #C4B9A8;
+      font-weight: 700;
+    }
+
+    .timer-preset-name {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 2px 0 0;
+      color: #FFFDF8;
+    }
+
+    .timer-sound-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FAF6EE;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .timer-sound-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .timer-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 12px;
+      position: relative;
+    }
+
+    .timer-svg {
+      width: 196px;
+      height: 196px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.11);
+      stroke-width: 9;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--yolk-bright);
+      stroke-width: 9;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s linear, stroke 0.25s ease;
+    }
+
+    .timer-readout-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 2.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: #FFFDF8;
+    }
+
+    .timer-status-text {
+      font-size: 0.78rem;
+      color: #D7CBB8;
+      margin-top: 6px;
+      max-width: 150px;
+      line-height: 1.25;
+    }
+
+    /* Sub-presets & Nudge */
+    .timer-subpresets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .subpreset-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E7DDD0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .subpreset-chip:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .subpreset-chip.active {
+      background: var(--yolk);
+      border-color: var(--yolk);
+      color: #1E1B18;
+    }
+
+    .timer-cue-box {
+      background: rgba(255, 255, 255, 0.07);
+      border-left: 3px solid var(--yolk-bright);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      color: #EFE8DC;
+      margin-bottom: 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-nudge {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FAF6EE;
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .btn-nudge:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-primary-timer {
+      background: var(--yolk-bright);
+      color: #1E1B18;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .btn-primary-timer:hover {
+      background: #FFC658;
+    }
+
+    .btn-primary-timer:active {
+      transform: scale(0.98);
+    }
+
+    .btn-reset-timer {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FAF6EE;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset-timer:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Quick Comparison Matrix */
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 42px 0 18px;
+    }
+
+    .section-heading h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .matrix-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+      font-size: 0.92rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: var(--bg-alt);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table tbody tr {
+      transition: background 0.15s;
+    }
+
+    .compare-table tbody tr:hover {
+      background: #FAF6EE;
+    }
+
+    .pill-stat {
+      display: inline-block;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-load-inline {
+      background: var(--yolk-soft);
+      border: 1px solid var(--yolk);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-load-inline:hover {
+      background: var(--yolk-bright);
+    }
+
+    /* Detailed Method Cards */
+    .methods-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-top: 24px;
+    }
+
+    .method-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      scroll-margin-top: 78px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .method-card.is-selected {
+      border-color: var(--yolk);
+      box-shadow: 0 12px 32px rgba(229, 154, 36, 0.12);
+    }
+
+    .method-banner {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 22px;
+      align-items: center;
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #FFFDF8 0%, #F7F1E5 100%);
+    }
+
+    .method-illustration {
+      width: 112px;
+      height: 112px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .method-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-boiled { background: var(--yolk-soft); color: #925D07; }
+    .badge-poached { background: var(--slate-soft); color: var(--slate); }
+    .badge-scrambled { background: var(--terracotta-soft); color: var(--terracotta); }
+    .badge-omelette { background: var(--sage-soft); color: var(--sage); }
+
+    .method-title {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      margin: 0 0 4px;
+      line-height: 1.15;
+    }
+
+    .method-subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+    }
+
+    .method-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .btn-start-method {
+      background: var(--ink);
+      color: #FFFDF8;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-start-method:hover {
+      background: #36302B;
+    }
+
+    .btn-start-method:active {
+      transform: scale(0.98);
+    }
+
+    /* Key Specs Strip */
+    .specs-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .spec-box {
+      padding: 14px 20px;
+      border-right: 1px solid var(--border);
+    }
+
+    .spec-box:last-child {
+      border-right: none;
+    }
+
+    .spec-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .spec-val {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    /* Two-column body of each method */
+    .method-body {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      padding: 26px 28px;
+    }
+
+    .subhead {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    /* Interactive Step Checklist */
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .step-item:hover {
+      background: var(--bg-alt);
+    }
+
+    .step-item.done {
+      opacity: 0.62;
+      background: #F4F1EA;
+    }
+
+    .step-item.done .step-text {
+      text-decoration: line-through;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.done .step-num {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFF;
+    }
+
+    .step-text {
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .step-text strong {
+      color: var(--ink);
+    }
+
+    /* Technique Notes & Mise en Place */
+    .notes-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mise-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 17px;
+    }
+
+    .mise-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .mise-list li {
+      margin-bottom: 4px;
+    }
+
+    .technique-box {
+      background: #FDF8EC;
+      border: 1px solid #ECD8AD;
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+
+    .technique-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+
+    .technique-list li {
+      margin-bottom: 8px;
+    }
+
+    .technique-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Soft-Boiled Doneness Explorer */
+    .doneness-explorer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .doneness-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .doneness-slider {
+      width: 100%;
+      accent-color: var(--yolk);
+      cursor: pointer;
+    }
+
+    .doneness-caption {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Science / Foundations Footer */
+    .science-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .science-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .science-temp {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--terracotta);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .science-card h3 {
+      font-family: var(--font-serif);
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .science-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* Floating Mini Timer Bar (visible when scrolled past hero) */
+    .mini-timer-bar {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      background: #1E1B18;
+      color: #FFFDF8;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 8px 10px 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .mini-timer-bar.visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mini-digits {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--yolk-bright);
+    }
+
+    .mini-label {
+      font-size: 0.8rem;
+      color: #D7CBB8;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-btn {
+      background: var(--yolk-bright);
+      color: #1E1B18;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn-top {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FAF6EE;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .method-banner {
+        grid-template-columns: 92px 1fr;
+      }
+      .method-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .specs-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .spec-box:nth-child(2) {
+        border-right: none;
+      }
+      .spec-box:nth-child(1),
+      .spec-box:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+      .method-body {
+        grid-template-columns: 1fr;
+      }
+      .science-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-intro {
+        padding: 22px 20px;
+      }
+      .method-quick-grid {
+        grid-template-columns: 1fr;
+      }
+      .method-banner {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+      .method-body {
+        padding: 20px;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Four Ways to Cook an Egg</span>
+      </a>
+      <div class="topbar-controls">
+        <nav class="nav-links" aria-label="Egg methods">
+          <a href="#soft-boiled" class="nav-link">Soft-Boiled</a>
+          <a href="#poached" class="nav-link">Poached</a>
+          <a href="#scrambled" class="nav-link">Scrambled</a>
+          <a href="#omelette" class="nav-link">French Omelette</a>
+          <a href="#science" class="nav-link">Egg Science</a>
+        </nav>
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" class="unit-btn active" data-unit="F" aria-pressed="true">°F</button>
+          <button type="button" class="unit-btn" data-unit="C" aria-pressed="false">°C</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- Hero & Interactive Timer Console -->
+    <section class="hero-grid" aria-label="Overview and Kitchen Timer">
+      <div class="hero-intro">
+        <div>
+          <div class="eyebrow">Culinary Field Guide &amp; Stove-Side Timer</div>
+          <h1>Master the egg, four classic ways.</h1>
+          <p class="hero-lead">
+            Great eggs are a matter of gentle heat and exact timing. Choose a method below to load its preset into the kitchen timer, check off steps as you cook, and learn the small technique details that separate silky from rubbery.
+          </p>
+        </div>
+
+        <div class="method-quick-grid" role="tablist" aria-label="Select egg cooking method preset">
+          <button type="button" class="quick-card active" data-preset="soft-boiled" role="tab" aria-selected="true">
+            <svg class="quick-icon" viewBox="0 0 64 64" aria-hidden="true">
+              <ellipse cx="32" cy="52" rx="18" ry="5" fill="#E4DCCD"/>
+              <path d="M18 35c0-11 6-23 14-23s14 12 14 23a14 14 0 0 1-28 0z" fill="#FFFDF8" stroke="#1E1B18" stroke-width="2.5"/>
+              <path d="M18 35h28a14 14 0 0 1-28 0z" fill="#FFFDF8"/>
+              <circle cx="32" cy="36" r="8.5" fill="#E59A24"/>
+              <circle cx="29.5" cy="33.5" r="2.5" fill="#FFD97D"/>
+              <path d="M16 36h32l-3 14H19l-3-14z" fill="#C25934" stroke="#1E1B18" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+            <div class="quick-meta">
+              <span class="quick-title">Soft-Boiled</span>
+              <span class="quick-sub">6:30 · Jammy yolk</span>
+            </div>
+          </button>
+
+          <button type="button" class="quick-card" data-preset="poached" role="tab" aria-selected="false">
+            <svg class="quick-icon" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M10 43c6 0 9-3 15-3s9 3 15 3 8-3 14-3" fill="none" stroke="#3B5568" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M14 35c2-10 10-16 19-16 11 0 18 7 18 15 0 7-8 10-19 10-11 0-19-3-18-9z" fill="#FFFDF8" stroke="#1E1B18" stroke-width="2.5"/>
+              <ellipse cx="33" cy="32" rx="9" ry="7.5" fill="#E59A24"/>
+              <circle cx="30" cy="29.5" r="2.2" fill="#FFD97D"/>
+            </svg>
+          <div class="quick-meta">
+              <span class="quick-title">Poached</span>
+              <span class="quick-sub">3:00 · Bare simmer</span>
+            </div>
+          </button>
+
+          <button type="button" class="quick-card" data-preset="scrambled" role="tab" aria-selected="false">
+            <svg class="quick-icon" viewBox="0 0 64 64" aria-hidden="true">
+              <ellipse cx="32" cy="44" rx="22" ry="8" fill="#E4DCCD" stroke="#1E1B18" stroke-width="2.2"/>
+              <path d="M16 40c0-6 5-10 10-9 2-5 9-7 13-3 6-2 11 3 10 9 3 4-1 8-7 7-4 3-11 3-16 0-6 1-11-1-10-4z" fill="#F4B942" stroke="#1E1B18" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M23 36c3-2 7-1 9 1m4-4c3-1 6 1 7 3" fill="none" stroke="#FFF4D2" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <div class="quick-meta">
+              <span class="quick-title">Scrambled</span>
+              <span class="quick-sub">4:00 · Low &amp; slow</span>
+            </div>
+          </button>
+
+          <button type="button" class="quick-card" data-preset="omelette" role="tab" aria-selected="false">
+            <svg class="quick-icon" viewBox="0 0 64 64" aria-hidden="true">
+              <ellipse cx="32" cy="45" rx="23" ry="7.5" fill="#E4DCCD" stroke="#1E1B18" stroke-width="2.2"/>
+              <path d="M13 40c2-8 10-14 19-14s18 6 19 14c0 4-7 6-19 6s-19-2-19-6z" fill="#F6CA58" stroke="#1E1B18" stroke-width="2.4"/>
+              <path d="M20 34c7 2 17 2 24 0" fill="none" stroke="#DF9D26" stroke-width="2" stroke-linecap="round"/>
+              <path d="M27 30l2 3m5-4l-1 4m6-3l-2 3" stroke="#4F6D52" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="quick-meta">
+              <span class="quick-title">French Omelette</span>
+              <span class="quick-sub">2:30 · Rolled baveuse</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Timer Panel -->
+      <aside class="timer-panel" id="timerPanel" aria-label="Interactive egg countdown timer">
+        <div class="timer-header">
+          <div>
+            <div class="timer-label">Active Timer Preset</div>
+            <h2 class="timer-preset-name" id="timerPresetTitle">Soft-Boiled (Jammy)</h2>
+          </div>
+          <button type="button" class="timer-sound-btn" id="soundToggleBtn" aria-pressed="true" title="Toggle alarm chime">
+            <span id="soundIcon">🔔</span>
+            <span id="soundLabel">Sound On</span>
+          </button>
+        </div>
+
+        <div class="timer-ring-wrap">
+          <svg class="timer-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="timer-track" cx="90" cy="90" r="78"></circle>
+            <circle class="timer-progress" id="timerRing" cx="90" cy="90" r="78"></circle>
+          </svg>
+          <div class="timer-readout-center">
+            <div class="timer-digits" id="timerDigits" aria-live="off">06:30</div>
+            <div class="timer-status-text" id="timerStatusText">Ready at gentle simmer</div>
+          </div>
+        </div>
+
+        <div class="timer-subpresets" id="subpresetsWrap" aria-label="Timer variations"></div>
+
+        <div class="timer-cue-box" id="timerCueBox" aria-live="polite">
+          Lower cold large eggs gently into simmering water, then tap Start.
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" class="btn-nudge" id="nudgeMinus" title="Subtract 10 seconds">-10s</button>
+          <button type="button" class="btn-primary-timer" id="startPauseBtn">Start Timer</button>
+          <button type="button" class="btn-nudge" id="nudgePlus" title="Add 10 seconds">+10s</button>
+          <button type="button" class="btn-reset-timer" id="resetBtn">Reset</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- At-a-Glance Comparison Matrix -->
+    <section aria-label="Quick reference comparison">
+      <div class="section-heading">
+        <h2>At-a-Glance Matrix</h2>
+        <span class="section-sub">Target times, temperatures, and textures for standard large eggs (57g)</span>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Active Time</th>
+              <th>Cooking Temp</th>
+              <th>Target Texture</th>
+              <th>Key Technique</th>
+              <th>Timer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Soft-Boiled</strong></td>
+              <td><span class="pill-stat">6:30</span></td>
+              <td><span class="temp-val" data-f="200°F–212°F (simmer)" data-c="93°C–100°C (simmer)">200°F–212°F (simmer)</span></td>
+              <td>Set tender white, warm jammy yolk</td>
+              <td>Hot-water start + 2-min ice bath</td>
+              <td><button type="button" class="btn-load-inline" data-load-preset="soft-boiled">Load 6:30</button></td>
+            </tr>
+            <tr>
+              <td><strong>Poached</strong></td>
+              <td><span class="pill-stat">3:00</span></td>
+              <td><span class="temp-val" data-f="180°F–190°F (bare simmer)" data-c="82°C–88°C (bare simmer)">180°F–190°F (bare simmer)</span></td>
+              <td>Silky envelope, liquid golden center</td>
+              <td>Strain watery white + 1 tbsp vinegar</td>
+              <td><button type="button" class="btn-load-inline" data-load-preset="poached">Load 3:00</button></td>
+            </tr>
+            <tr>
+              <td><strong>Scrambled</strong></td>
+              <td><span class="pill-stat">4:00</span></td>
+              <td><span class="temp-val" data-f="250°F–275°F (low pan)" data-c="120°C–135°C (low pan)">250°F–275°F (low pan)</span></td>
+              <td>Creamy, glossy, custard-like curds</td>
+              <td>Continuous sweep; pull off heat slightly wet</td>
+              <td><button type="button" class="btn-load-inline" data-load-preset="scrambled">Load 4:00</button></td>
+            </tr>
+            <tr>
+              <td><strong>French Omelette</strong></td>
+              <td><span class="pill-stat">2:30</span></td>
+              <td><span class="temp-val" data-f="300°F–325°F (med pan)" data-c="150°C–163°C (med pan)">300°F–325°F (med pan)</span></td>
+              <td>Pale gold skin, creamy <em>baveuse</em> core</td>
+              <td>Rapid fork stir + pan shake, then tight roll</td>
+              <td><button type="button" class="btn-load-inline" data-load-preset="omelette">Load 2:30</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detailed Method Guides -->
+    <section class="methods-stack" aria-label="Step-by-step cooking guides">
+
+      <!-- 1. SOFT-BOILED -->
+      <article class="method-card is-selected" id="soft-boiled" data-method="soft-boiled">
+        <div class="method-banner">
+          <div class="method-illustration">
+            <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true">
+              <ellipse cx="50" cy="86" rx="28" ry="6" fill="#E4DCCD"/>
+              <path d="M29 54c0-17 9-36 21-36s21 19 21 36a21 21 0 0 1-42 0z" fill="#FFFDF8" stroke="#1E1B18" stroke-width="3"/>
+              <path d="M29 54c6 4 12-4 21 0s15 4 21 0a21 21 0 0 1-42 0z" fill="#FFFDF8"/>
+              <circle cx="50" cy="54" r="13" fill="#E59A24"/>
+              <path d="M44 48c2-2 5-3 8-2" fill="none" stroke="#FFE08C" stroke-width="3" stroke-linecap="round"/>
+              <path d="M25 56h50l-6 25H31l-6-25z" fill="#C25934" stroke="#1E1B18" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M34 64h32" stroke="#F9E8E1" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <div>
+            <span class="method-badge badge-boiled">Method 01 · In-Shell</span>
+            <h3 class="method-title">Soft-Boiled Egg</h3>
+            <p class="method-subtitle">Precision water temperature and an immediate ice shock yield a cleanly peelable white and rich, jammy yolk.</p>
+          </div>
+          <div class="method-actions">
+            <button type="button" class="btn-start-method" data-start-method="soft-boiled">
+              <span>⏱</span> Load 6:30 Timer
+            </button>
+          </div>
+        </div>
+
+        <div class="specs-strip">
+          <div class="spec-box">
+            <span class="spec-label">Cook Time (Large, Cold)</span>
+            <span class="spec-val">6:00 – 7:30 (6:30 jammy)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Water Temperature</span>
+            <span class="spec-val temp-val" data-f="200°F–205°F active simmer" data-c="93°C–96°C active simmer">200°F–205°F active simmer</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Ice Bath Shock</span>
+            <span class="spec-val temp-val" data-f="2:00 at ≤40°F" data-c="2:00 at ≤4°C">2:00 at ≤40°F</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Target Yolk Core</span>
+            <span class="spec-val temp-val" data-f="145°F–152°F" data-c="63°C–67°C">145°F–152°F</span>
+          </div>
+        </div>
+
+        <div class="method-body">
+          <div>
+            <h4 class="subhead">Step-by-Step Method (Click to check off)</h4>
+            <ol class="steps-list">
+              <li class="step-item" tabindex="0">
+                <span class="step-num">1</span>
+                <span class="step-text">Bring a medium saucepan with enough water to submerge eggs by 1 inch to a full boil (<strong class="temp-val" data-f="212°F" data-c="100°C">212°F</strong>). Prepare a bowl of ice water nearby.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">2</span>
+                <span class="step-text">Reduce heat slightly to a steady, gentle simmer (<strong class="temp-val" data-f="200°F–205°F" data-c="93°C–96°C">200°F–205°F</strong>) so eggs don't bounce and crack against the pot.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">3</span>
+                <span class="step-text">Using a slotted spoon, lower <strong>cold refrigerator eggs</strong> (<strong class="temp-val" data-f="38°F" data-c="3°C">38°F</strong>) gently into the water and immediately start your timer (<strong>6:30</strong> for jammy yolks).</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">4</span>
+                <span class="step-text">Keep the water at an even, gentle bubble—if it boils furiously, turn heat down a notch; if bubbles stop, nudge heat up.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">5</span>
+                <span class="step-text">When the timer chimes, transfer eggs immediately to the ice bath for <strong>2 full minutes</strong> (if eating warm) or 10 minutes (if serving chilled). Tap shell all over and peel under water.</span>
+              </li>
+            </ol>
+
+            <div class="doneness-explorer">
+              <div class="doneness-header">
+                <span>Yolk Doneness Explorer</span>
+                <span id="donenessReadout">6:30 · Jammy &amp; Glossy</span>
+              </div>
+              <input type="range" class="doneness-slider" id="donenessSlider" min="5" max="9" step="0.5" value="6.5" aria-label="Soft-boiled cook time explorer in minutes">
+              <div class="doneness-caption" id="donenessCaption">
+                6:30: Firm, delicate white with a thick, honey-like yolk that clings to toast or ramen.
+              </div>
+            </div>
+          </div>
+
+          <div class="notes-column">
+            <div class="mise-box">
+              <h4 class="subhead">Mise en Place</h4>
+              <ul class="mise-list">
+                <li>1–4 large eggs straight from the refrigerator</li>
+                <li>Saucepan with lid + slotted spoon</li>
+                <li>Bowl filled with cold water and ice cubes</li>
+                <li>Flaky sea salt &amp; freshly cracked black pepper</li>
+              </ul>
+            </div>
+
+            <div class="technique-box">
+              <h4 class="subhead">Chef's Technique Notes</h4>
+              <ul class="technique-list">
+                <li><strong>Why hot-water start?</strong> Dropping cold eggs into hot water rapidly sets the outer egg white protein away from the shell membrane, making even farm-fresh eggs dramatically easier to peel than cold-water starts.</li>
+                <li><strong>Altitude adjustment:</strong> Water boils cooler above 3,000 ft (900 m). Add 15–20 seconds per 2,000 ft of elevation.</li>
+                <li><strong>Room-temp eggs?</strong> If your eggs aren't chilled, shave <strong>30 seconds</strong> off the timer.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. POACHED -->
+      <article class="method-card" id="poached" data-method="poached">
+        <div class="method-banner">
+          <div class="method-illustration">
+            <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true">
+              <path d="M12 68c9 0 14-5 24-5s15 5 26 5 14-5 26-5" fill="none" stroke="#3B5568" stroke-width="3" stroke-linecap="round"/>
+              <path d="M18 76c10 0 15-4 25-4s16 4 26 4 12-3 18-3" fill="none" stroke="#85A1B5" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M22 52c3-16 15-26 30-26 17 0 27 11 27 24 0 11-12 16-29 16-17 0-30-5-28-14z" fill="#FFFDF8" stroke="#1E1B18" stroke-width="3"/>
+              <ellipse cx="52" cy="46" rx="14" ry="11.5" fill="#E59A24"/>
+              <circle cx="47" cy="42" r="3.5" fill="#FFD97D"/>
+            </svg>
+          </div>
+          <div>
+            <span class="method-badge badge-poached">Method 02 · Naked Simmer</span>
+            <h3 class="method-title">Poached Egg</h3>
+            <p class="method-subtitle">Strained eggs and a whisper-quiet simmer produce a neat, cloud-like teardrop with zero ragged white wisps.</p>
+          </div>
+          <div class="method-actions">
+            <button type="button" class="btn-start-method" data-start-method="poached">
+              <span>⏱</span> Load 3:00 Timer
+            </button>
+          </div>
+        </div>
+
+        <div class="specs-strip">
+          <div class="spec-box">
+            <span class="spec-label">Poach Time</span>
+            <span class="spec-val">3:00 – 3:30 (3:00 classic)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Water Temperature</span>
+            <span class="spec-val temp-val" data-f="180°F–190°F (bare simmer)" data-c="82°C–88°C (bare simmer)">180°F–190°F (bare simmer)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Acid Helper</span>
+            <span class="spec-val">1 tbsp white vinegar / qt</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Target Yolk Core</span>
+            <span class="spec-val temp-val" data-f="145°F (warm liquid)" data-c="63°C (warm liquid)">145°F (warm liquid)</span>
+          </div>
+        </div>
+
+        <div class="method-body">
+          <div>
+            <h4 class="subhead">Step-by-Step Method (Click to check off)</h4>
+            <ol class="steps-list">
+              <li class="step-item" tabindex="0">
+                <span class="step-num">1</span>
+                <span class="step-text">Fill a wide, deep sauté pan or saucepan with 3 inches of water and <strong>1 tbsp white or cider vinegar</strong> per quart. Heat to <strong class="temp-val" data-f="180°F–190°F" data-c="82°C–88°C">180°F–190°F</strong>: tiny "fish-eye" bubbles clinging to the pan bottom, no rolling boil.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">2</span>
+                <span class="step-text">Crack each cold egg into a <strong>fine-mesh sieve</strong> set over a small bowl for 15–20 seconds so the watery outer albumen drains away. Transfer the intact egg to a small ramekin.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">3</span>
+                <span class="step-text">Give the water a gentle swirl (optional for single eggs; skip if poaching 3–4 at once). Hold the ramekin lip right at the water surface and slide the egg in smoothly.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">4</span>
+                <span class="step-text">Start your <strong>3:00 timer</strong>. Maintain the barest simmer—if the egg dances violently, pull the pan half off the burner.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">5</span>
+                <span class="step-text">Lift with a slotted spoon and blot briefly on a paper towel. The white should feel bouncy and opaque while the yolk gives softly when nudged.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="notes-column">
+            <div class="mise-box">
+              <h4 class="subhead">Mise en Place</h4>
+              <ul class="mise-list">
+                <li>Very fresh large cold eggs (older eggs spread more)</li>
+                <li>Fine-mesh strainer + small ramekin or teacup</li>
+                <li>1 tbsp distilled white vinegar (does not taste sour)</li>
+                <li>Slotted spoon + paper-towel-lined plate</li>
+              </ul>
+            </div>
+
+            <div class="technique-box">
+              <h4 class="subhead">Chef's Technique Notes</h4>
+              <ul class="technique-list">
+                <li><strong>The strainer secret:</strong> Every egg has a thick inner white and a thin outer white. Straining out those 1–2 teaspoons of loose liquid eliminates feathery strands completely.</li>
+                <li><strong>No salt in the water:</strong> Salt increases water density and causes whites to disperse; season the finished egg on the plate instead.</li>
+                <li><strong>Cooking ahead:</strong> Poached eggs can be shocked in ice water and stored up to 2 days, then reheated 45 seconds in <strong class="temp-val" data-f="170°F" data-c="77°C">170°F</strong> hot water.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. SCRAMBLED -->
+      <article class="method-card" id="scrambled" data-method="scrambled">
+        <div class="method-banner">
+          <div class="method-illustration">
+            <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true">
+              <ellipse cx="50" cy="72" rx="34" ry="11" fill="#E4DCCD" stroke="#1E1B18" stroke-width="2.8"/>
+              <path d="M24 66c0-9 8-16 16-14 3-8 14-11 20-5 10-3 18 5 16 14 5 6-2 13-11 11-7 5-18 5-26 0-10 2-17-2-15-6z" fill="#F4B942" stroke="#1E1B18" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M35 58c5-3 11-1 14 2m7-6c4-2 9 1 11 5M30 66c5 2 11 1 15-1" fill="none" stroke="#FFF4D2" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="48" cy="54" r="1.8" fill="#1E1B18"/>
+              <circle cx="59" cy="60" r="1.8" fill="#1E1B18"/>
+              <circle cx="41" cy="63" r="1.6" fill="#1E1B18"/>
+            </svg>
+          </div>
+          <div>
+            <span class="method-badge badge-scrambled">Method 03 · Low &amp; Slow</span>
+            <h3 class="method-title">Soft-Curd Scrambled Eggs</h3>
+            <p class="method-subtitle">Gentle heat, generous butter, and constant sweeping motion transform eggs into velvety, custard-tender ribbons.</p>
+          </div>
+          <div class="method-actions">
+            <button type="button" class="btn-start-method" data-start-method="scrambled">
+              <span>⏱</span> Load 4:00 Timer
+            </button>
+          </div>
+        </div>
+
+        <div class="specs-strip">
+          <div class="spec-box">
+            <span class="spec-label">Cook Time (3 Eggs)</span>
+            <span class="spec-val">3:30 – 5:00 (4:00 target)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Pan Surface Temp</span>
+            <span class="spec-val temp-val" data-f="250°F–275°F (low heat)" data-c="120°C–135°C (low heat)">250°F–275°F (low heat)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Pull-Off Egg Temp</span>
+            <span class="spec-val temp-val" data-f="155°F (still glossy)" data-c="68°C (still glossy)">155°F (still glossy)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Butter Ratio</span>
+            <span class="spec-val">1 tbsp per 3 large eggs</span>
+          </div>
+        </div>
+
+        <div class="method-body">
+          <div>
+            <h4 class="subhead">Step-by-Step Method (Click to check off)</h4>
+            <ol class="steps-list">
+              <li class="step-item" tabindex="0">
+                <span class="step-num">1</span>
+                <span class="step-text">Whisk 3 large eggs with a pinch of kosher salt until no streaks of white remain (ideally <strong>10–15 minutes ahead</strong> so salt relaxes the proteins).</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">2</span>
+                <span class="step-text">Warm an 8-inch nonstick skillet over <strong>low to medium-low heat</strong> (<strong class="temp-val" data-f="250°F–275°F" data-c="120°C–135°C">250°F–275°F</strong>). Melt 1 tbsp unsalted butter until just bubbling—do not let it brown.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">3</span>
+                <span class="step-text">Pour in the eggs and start your <strong>4:00 timer</strong>. Wait 20 seconds for the bottom to warm, then sweep a flexible silicone spatula slowly across the bottom in figure-eights.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">4</span>
+                <span class="step-text">Keep scraping edges and folding curds gently. If curds form too fast, lift the pan off the burner for 10 seconds to regulate heat.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">5</span>
+                <span class="step-text">Remove from heat at ~<strong class="temp-val" data-f="155°F" data-c="68°C">155°F</strong> while eggs still look <strong>20% underdone and glossy</strong>. Optional: fold in 1 tsp cold butter or crème fraîche to halt carryover cooking, then plate immediately.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="notes-column">
+            <div class="mise-box">
+              <h4 class="subhead">Mise en Place</h4>
+              <ul class="mise-list">
+                <li>3 large eggs + ¼ tsp kosher salt</li>
+                <li>1 tbsp unsalted butter (+ 1 tsp cold butter to finish)</li>
+                <li>8-inch nonstick skillet + heatproof silicone spatula</li>
+                <li>Warmed serving plate (cold plates chill eggs fast)</li>
+              </ul>
+            </div>
+
+            <div class="technique-box">
+              <h4 class="subhead">Chef's Technique Notes</h4>
+              <ul class="technique-list">
+                <li><strong>Skip the milk:</strong> Adding milk or water dilutes flavor and weeps liquid onto the plate as the eggs cool. Use butter or a spoonful of crème fraîche instead.</li>
+                <li><strong>Pre-salting myth busted:</strong> Salting eggs 15 minutes before cooking actually prevents weeping and produces deeper color and silkier curds.</li>
+                <li><strong>Carryover rule:</strong> If scrambled eggs look completely done in the pan, they will be dry and rubbery on the plate.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. FRENCH OMELETTE -->
+      <article class="method-card" id="omelette" data-method="omelette">
+        <div class="method-banner">
+          <div class="method-illustration">
+            <svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true">
+              <ellipse cx="50" cy="70" rx="36" ry="12" fill="#E4DCCD" stroke="#1E1B18" stroke-width="2.8"/>
+              <path d="M18 62c4-14 17-24 32-24s28 10 32 24c0 7-12 11-32 11s-32-4-32-11z" fill="#F6CA58" stroke="#1E1B18" stroke-width="3"/>
+              <path d="M29 52c12 4 30 4 42 0" fill="none" stroke="#DF9D26" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M40 44l3 5m7-7l-1 6m8-5l-3 5m-21-1l3 4m27-4l-3 4" stroke="#4F6D52" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="method-badge badge-omelette">Method 04 · Classic Baveuse</span>
+            <h3 class="method-title">French Omelette</h3>
+            <p class="method-subtitle">Fast wristwork and swirling butter build a seamless, pale-gold cylinder around a creamy, custard-soft interior.</p>
+          </div>
+          <div class="method-actions">
+            <button type="button" class="btn-start-method" data-start-method="omelette">
+              <span>⏱</span> Load 2:30 Timer
+            </button>
+          </div>
+        </div>
+
+        <div class="specs-strip">
+          <div class="spec-box">
+            <span class="spec-label">Total Pan Time</span>
+            <span class="spec-val">2:00 – 2:30 (fast!)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Pan Surface Temp</span>
+            <span class="spec-val temp-val" data-f="300°F–325°F (medium)" data-c="150°C–163°C (medium)">300°F–325°F (medium)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Exterior Color</span>
+            <span class="spec-val">Pale butter-gold (no browning)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Interior Texture</span>
+            <span class="spec-val"><em>Baveuse</em> (fine, creamy curds)</span>
+          </div>
+        </div>
+
+        <div class="method-body">
+          <div>
+            <h4 class="subhead">Step-by-Step Method (Click to check off)</h4>
+            <ol class="steps-list">
+              <li class="step-item" tabindex="0">
+                <span class="step-num">1</span>
+                <span class="step-text">Beat 3 large eggs vigorously with a fork plus a pinch of salt and white pepper until completely smooth and fluid (zero clinging albumen).</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">2</span>
+                <span class="step-text">Heat an 8-inch sloped-sided nonstick skillet over <strong>medium heat</strong> (<strong class="temp-val" data-f="300°F–325°F" data-c="150°C–163°C">300°F–325°F</strong>). Swirl in 1 tbsp butter until foaming subsides—right before it colors.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">3</span>
+                <span class="step-text">Pour in the eggs and start your <strong>2:30 timer</strong>. Immediately stir briskly in small circles with a silicone spatula or chopsticks while shaking the pan back and forth with your other hand for ~45 seconds until ultra-fine curds form.</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">4</span>
+                <span class="step-text">Stop stirring while the surface is still wet and creamy. Spread evenly, let sit 10–15 seconds off-heat or over low heat just to set a thin bottom skin (no browning!).</span>
+              </li>
+              <li class="step-item" tabindex="0">
+                <span class="step-num">5</span>
+                <span class="step-text">Tilt the pan at 45° away from you, fold the top third down, and tap the handle firmly to coax the omelette to roll over itself onto a warm plate, seam-side down. Glaze with cold butter and snipped chives.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="notes-column">
+            <div class="mise-box">
+              <h4 class="subhead">Mise en Place</h4>
+              <ul class="mise-list">
+                <li>3 large eggs (room temp or cold, beaten completely smooth)</li>
+                <li>1 tbsp unsalted butter + pat for glazing</li>
+                <li>8-inch sloped nonstick skillet (crucial for easy rolling)</li>
+                <li>1 tbsp finely snipped fresh chives &amp; flaky salt</li>
+              </ul>
+            </div>
+
+            <div class="technique-box">
+              <h4 class="subhead">Chef's Technique Notes</h4>
+              <ul class="technique-list">
+                <li><strong>Pan size matters:</strong> 3 eggs in an 8-inch pan gives the exact thickness needed to roll cleanly without tearing. A 10-inch pan makes it too thin.</li>
+                <li><strong>Why shake + stir simultaneously?</strong> Moving both the pan and the eggs prevents large sheets from setting too fast, creating microscopic curds that taste like warm custard.</li>
+                <li><strong>No browned butter:</strong> Any brown spots indicate heat was too high—lift the pan off the burner briefly whenever curds set faster than you can stir.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Egg Protein Science Section -->
+    <section id="science" aria-label="Egg coagulation science">
+      <div class="section-heading">
+        <h2>Why Temperature Matters: Egg Science</h2>
+        <span class="section-sub">Different proteins in the white and yolk set at distinct temperatures</span>
+      </div>
+
+      <div class="science-grid">
+        <div class="science-card">
+          <div class="science-temp temp-val" data-f="144°F – 149°F" data-c="62°C – 65°C">144°F – 149°F</div>
+          <h3>Egg White Begins to Set</h3>
+          <p>Ovotransferrin thickens first, turning the clear albumen opaque and delicate. At this gentle heat, whites are silky rather than bouncy.</p>
+        </div>
+
+        <div class="science-card">
+          <div class="science-temp temp-val" data-f="150°F – 158°F" data-c="65°C – 70°C">150°F – 158°F</div>
+          <h3>Yolk Thickens to Custard</h3>
+          <p>Egg yolk proteins begin thickening around <span class="temp-val" data-f="150°F" data-c="65°C">150°F</span> and set into a spreadable jammy custard near <span class="temp-val" data-f="158°F" data-c="70°C">158°F</span>.</p>
+        </div>
+
+        <div class="science-card">
+          <div class="science-temp temp-val" data-f="180°F+" data-c="82°C+">180°F+</div>
+          <h3>Overcooked &amp; Sulfurous</h3>
+          <p>Above <span class="temp-val" data-f="180°F" data-c="82°C">180°F</span>, proteins tighten aggressively, squeezing out moisture (weeping) and turning yolks chalky with a gray-green sulfur ring.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Built as a single-page culinary reference. Keyboard shortcuts: <strong>Space</strong> to Start/Pause timer · <strong>R</strong> to Reset timer.
+    </footer>
+  </main>
+
+  <!-- Floating Mini Timer Bar (appears when main timer is scrolled out of view) -->
+  <div class="mini-timer-bar" id="miniTimerBar" aria-label="Floating mini timer">
+    <span class="mini-label" id="miniLabel">Soft-Boiled</span>
+    <span class="mini-digits" id="miniDigits">06:30</span>
+    <button type="button" class="mini-btn" id="miniStartPauseBtn">Start</button>
+    <button type="button" class="mini-btn-top" id="miniScrollTopBtn" title="Scroll to full timer">↑</button>
+  </div>
+
+  <script>
+    (() => {
+      // --- Culinary Timer Presets & Live Stage Cues ---
+      const PRESETS = {
+        "soft-boiled": {
+          name: "Soft-Boiled",
+          defaultVariant: 0,
+          variants: [
+            {
+              label: "6:30 Jammy",
+              fullName: "Soft-Boiled (Jammy)",
+              seconds: 390,
+              readyStatus: "Ready at gentle simmer",
+              cues: [
+                { atRemaining: 390, text: "Lower cold large eggs gently into simmering water, then tap Start." },
+                { atRemaining: 300, text: "Keep water at an even, gentle simmer—no violent rattling." },
+                { atRemaining: 60, text: "1 minute left: prepare your bowl of ice water for immediate shock." },
+                { atRemaining: 15, text: "Get slotted spoon ready—transfer immediately when chime sounds." }
+              ]
+            },
+            {
+              label: "6:00 Runny",
+              fullName: "Soft-Boiled (Runny)",
+              seconds: 360,
+              readyStatus: "Ready at gentle simmer",
+              cues: [
+                { atRemaining: 360, text: "6:00 gives a just-set tender white and pourable golden yolk." },
+                { atRemaining: 60, text: "1 minute left: ready the ice bath to stop carryover cooking fast." }
+              ]
+            },
+            {
+              label: "7:30 Custard",
+              fullName: "Soft-Boiled (Custard)",
+              seconds: 450,
+              readyStatus: "Ready at gentle simmer",
+              cues: [
+                { atRemaining: 450, text: "7:30 sets the yolk into a thick, spreadable fudge-like custard." },
+                { atRemaining: 60, text: "1 minute left: ready your ice bath for easy peeling." }
+              ]
+            },
+            {
+              label: "2:00 Ice Bath",
+              fullName: "Ice Bath Shock",
+              seconds: 120,
+              readyStatus: "Submerged in ice water",
+              cues: [
+                { atRemaining: 120, text: "Shock eggs in ice water for 2 minutes—keeps centers warm while easing peeling." },
+                { atRemaining: 20, text: "Almost done! Tap shells gently all over and peel under water." }
+              ]
+            }
+          ]
+        },
+        "poached": {
+          name: "Poached",
+          defaultVariant: 0,
+          variants: [
+            {
+              label: "3:00 Classic",
+              fullName: "Poached Egg (Classic)",
+              seconds: 180,
+              readyStatus: "Bare fish-eye simmer",
+              cues: [
+                { atRemaining: 180, text: "Slide strained egg into barely simmering water with vinegar, then Start." },
+                { atRemaining: 120, text: "Keep bubbles quiet—barely trembling water protects the tender white." },
+                { atRemaining: 30, text: "30 seconds left: ready slotted spoon and paper-towel-lined plate." }
+              ]
+            },
+            {
+              label: "3:30 Extra Large",
+              fullName: "Poached Egg (XL)",
+              seconds: 210,
+              readyStatus: "Bare fish-eye simmer",
+              cues: [
+                { atRemaining: 210, text: "3:30 suits extra-large eggs or slightly firmer whites." },
+                { atRemaining: 30, text: "30 seconds left: ready slotted spoon and paper-towel-lined plate." }
+              ]
+            }
+          ]
+        },
+        "scrambled": {
+          name: "Scrambled",
+          defaultVariant: 0,
+          variants: [
+            {
+              label: "4:00 Soft Curds",
+              fullName: "Scrambled (Low & Slow)",
+              seconds: 240,
+              readyStatus: "Low-heat skillet + butter",
+              cues: [
+                { atRemaining: 240, text: "Pour salted whisked eggs into foaming butter over low heat and Start." },
+                { atRemaining: 215, text: "Begin sweeping silicone spatula slowly in figure-eights across pan." },
+                { atRemaining: 90, text: "Curds thickening: lift pan off heat briefly if setting too quickly." },
+                { atRemaining: 25, text: "Pull off heat while still 20% glossy—carryover heat finishes the rest!" }
+              ]
+            },
+            {
+              label: "15:00 Pre-Salt",
+              fullName: "Pre-Salt Egg Rest",
+              seconds: 900,
+              readyStatus: "Resting whisked eggs",
+              cues: [
+                { atRemaining: 900, text: "Whisk eggs with salt and let rest 15 min—yields deeper color and tender curds." },
+                { atRemaining: 60, text: "1 minute left: begin warming your 8-inch skillet over low heat." }
+              ]
+            }
+          ]
+        },
+        "omelette": {
+          name: "French Omelette",
+          defaultVariant: 0,
+          variants: [
+            {
+              label: "2:30 Baveuse",
+              fullName: "French Omelette (Baveuse)",
+              seconds: 150,
+              readyStatus: "Medium heat, foaming butter",
+              cues: [
+                { atRemaining: 150, text: "Pour smooth beaten eggs into foaming butter and immediately stir + shake!" },
+                { atRemaining: 100, text: "Keep wrist moving in quick circles while shaking pan—build micro-curds." },
+                { atRemaining: 55, text: "Stop stirring while creamy on top; smooth surface and let thin skin set." },
+                { atRemaining: 25, text: "Tilt pan 45° away, fold top third down, and roll seam-side down onto plate." }
+              ]
+            },
+            {
+              label: "2:00 Quick Roll",
+              fullName: "French Omelette (Extra Creamy)",
+              seconds: 120,
+              readyStatus: "Medium-high heat, fast",
+              cues: [
+                { atRemaining: 120, text: "Fast 2-minute omelette: stir vigorously for 35 seconds, set 15s, then roll." },
+                { atRemaining: 30, text: "Tilt pan and roll out cleanly while interior is still custardy." }
+              ]
+            }
+          ]
+        }
+      };
+
+      // --- State ---
+      let activeMethod = "soft-boiled";
+      let activeVariantIndex = 0;
+      let totalSeconds = PRESETS[activeMethod].variants[0].seconds;
+      let remainingSeconds = totalSeconds;
+      let isRunning = false;
+      let endTimestamp = null;
+      let tickInterval = null;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      // --- DOM Refs ---
+      const quickCards = document.querySelectorAll(".quick-card");
+      const methodCards = document.querySelectorAll(".method-card");
+      const timerPanel = document.getElementById("timerPanel");
+      const timerPresetTitle = document.getElementById("timerPresetTitle");
+      const timerDigits = document.getElementById("timerDigits");
+      const timerStatusText = document.getElementById("timerStatusText");
+      const timerCueBox = document.getElementById("timerCueBox");
+      const timerRing = document.getElementById("timerRing");
+      const subpresetsWrap = document.getElementById("subpresetsWrap");
+      const startPauseBtn = document.getElementById("startPauseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const nudgeMinus = document.getElementById("nudgeMinus");
+      const nudgePlus = document.getElementById("nudgePlus");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const soundIcon = document.getElementById("soundIcon");
+      const soundLabel = document.getElementById("soundLabel");
+
+      // Mini timer refs
+      const miniTimerBar = document.getElementById("miniTimerBar");
+      const miniLabel = document.getElementById("miniLabel");
+      const miniDigits = document.getElementById("miniDigits");
+      const miniStartPauseBtn = document.getElementById("miniStartPauseBtn");
+      const miniScrollTopBtn = document.getElementById("miniScrollTopBtn");
+
+      // Ring geometry
+      const RING_RADIUS = 78;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+      timerRing.style.strokeDasharray = `${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`;
+
+      // --- Formatting ---
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      // --- Web Audio Chime (no external audio assets required) ---
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playChime() {
+        if (!soundEnabled) return;
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const notes = [880, 1174.66, 1318.51]; // A5, D6, E6 pleasant kitchen bell triad
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const start = now + idx * 0.16;
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.9);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(start);
+          osc.stop(start + 0.95);
+        });
+      }
+
+      // --- Render UI ---
+      function getCurrentVariant() {
+        return PRESETS[activeMethod].variants[activeVariantIndex];
+      }
+
+      function getCurrentCue(secRemaining) {
+        const variant = getCurrentVariant();
+        if (!variant.cues || !variant.cues.length) return "";
+        // Pick the latest cue whose atRemaining >= secRemaining
+        let chosen = variant.cues[0].text;
+        for (const cue of variant.cues) {
+          if (secRemaining <= cue.atRemaining) {
+            chosen = cue.text;
+          }
+        }
+        return chosen;
+      }
+
+      function updateRing() {
+        const fraction = totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 0;
+        const offset = RING_CIRCUMFERENCE * (1 - fraction);
+        timerRing.style.strokeDashoffset = offset;
+        if (remainingSeconds <= 15 && remainingSeconds > 0 && isRunning) {
+          timerRing.style.stroke = "#E87148";
+        } else if (remainingSeconds === 0) {
+          timerRing.style.stroke = "#72A875";
+        } else {
+          timerRing.style.stroke = "#F4B942";
+        }
+      }
+
+      function renderTimer() {
+        const variant = getCurrentVariant();
+        const formatted = formatTime(remainingSeconds);
+
+        timerDigits.textContent = formatted;
+        miniDigits.textContent = formatted;
+        miniLabel.textContent = PRESETS[activeMethod].name;
+
+        updateRing();
+
+        if (isRunning) {
+          startPauseBtn.textContent = "Pause";
+          miniStartPauseBtn.textContent = "Pause";
+          timerStatusText.textContent = remainingSeconds <= 15 ? "Almost ready!" : "Cooking in progress…";
+          timerCueBox.textContent = getCurrentCue(remainingSeconds);
+          document.title = `${formatted} · ${PRESETS[activeMethod].name}`;
+        } else if (remainingSeconds === 0) {
+          startPauseBtn.textContent = "Restart";
+          miniStartPauseBtn.textContent = "Restart";
+          timerStatusText.textContent = "Time's up! Remove from heat.";
+          timerCueBox.textContent = "Done! Follow the final finishing step for your egg.";
+          document.title = `Done! · ${PRESETS[activeMethod].name}`;
+        } else if (remainingSeconds < totalSeconds) {
+          startPauseBtn.textContent = "Resume";
+          miniStartPauseBtn.textContent = "Resume";
+          timerStatusText.textContent = "Paused";
+          timerCueBox.textContent = getCurrentCue(remainingSeconds);
+          document.title = `Four Ways to Cook an Egg`;
+        } else {
+          startPauseBtn.textContent = "Start Timer";
+          miniStartPauseBtn.textContent = "Start";
+          timerStatusText.textContent = variant.readyStatus;
+          timerCueBox.textContent = variant.cues[0].text;
+          document.title = "Four Ways to Cook an Egg — Interactive Culinary Guide & Timer";
+        }
+      }
+
+      function renderSubpresets() {
+        const variants = PRESETS[activeMethod].variants;
+        subpresetsWrap.innerHTML = "";
+        variants.forEach((v, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "subpreset-chip" + (idx === activeVariantIndex ? " active" : "");
+          btn.textContent = v.label;
+          btn.addEventListener("click", () => {
+            selectPreset(activeMethod, idx);
+          });
+          subpresetsWrap.appendChild(btn);
+        });
+      }
+
+      function highlightActiveMethodCards() {
+        quickCards.forEach((card) => {
+          const match = card.dataset.preset === activeMethod;
+          card.classList.toggle("active", match);
+          card.setAttribute("aria-selected", match ? "true" : "false");
+        });
+        methodCards.forEach((card) => {
+          card.classList.toggle("is-selected", card.dataset.method === activeMethod);
+        });
+      }
+
+      // --- Timer Engine ---
+      function stopInterval() {
+        if (tickInterval) {
+          clearInterval(tickInterval);
+          tickInterval = null;
+        }
+      }
+
+      function selectPreset(methodKey, variantIdx = 0, { autoStart = false, scrollToTimer = false } = {}) {
+        stopInterval();
+        isRunning = false;
+        timerPanel.classList.remove("timer-finished");
+
+        activeMethod = methodKey;
+        activeVariantIndex = variantIdx;
+        const variant = getCurrentVariant();
+        totalSeconds = variant.seconds;
+        remainingSeconds = totalSeconds;
+
+        timerPresetTitle.textContent = variant.fullName;
+        highlightActiveMethodCards();
+        renderSubpresets();
+        renderTimer();
+
+        if (scrollToTimer) {
+          timerPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (autoStart) {
+          startTimer();
+        }
+      }
+
+      function startTimer() {
+        ensureAudioContext();
+        timerPanel.classList.remove("timer-finished");
+
+        if (remainingSeconds <= 0) {
+          remainingSeconds = totalSeconds;
+        }
+
+        isRunning = true;
+        endTimestamp = Date.now() + remainingSeconds * 1000;
+        renderTimer();
+
+        stopInterval();
+        tickInterval = setInterval(() => {
+          const msLeft = endTimestamp - Date.now();
+          if (msLeft <= 0) {
+            remainingSeconds = 0;
+            isRunning = false;
+            stopInterval();
+            renderTimer();
+            timerPanel.classList.add("timer-finished");
+            playChime();
+          } else {
+            const nextSec = Math.ceil(msLeft / 1000);
+            if (nextSec !== remainingSeconds) {
+              remainingSeconds = nextSec;
+              renderTimer();
+            }
+          }
+        }, 200);
+      }
+
+      function pauseTimer() {
+        if (!isRunning) return;
+        const msLeft = Math.max(0, endTimestamp - Date.now());
+        remainingSeconds = Math.ceil(msLeft / 1000);
+        isRunning = false;
+        stopInterval();
+        renderTimer();
+      }
+
+      function toggleStartPause() {
+        if (isRunning) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      }
+
+      function resetTimer() {
+        stopInterval();
+        isRunning = false;
+        timerPanel.classList.remove("timer-finished");
+        remainingSeconds = totalSeconds;
+        renderTimer();
+      }
+
+      function nudgeSeconds(delta) {
+        const nextRemaining = Math.max(5, remainingSeconds + delta);
+        remainingSeconds = nextRemaining;
+        if (remainingSeconds > totalSeconds || !isRunning) {
+          totalSeconds = Math.max(totalSeconds, remainingSeconds);
+        }
+        if (isRunning) {
+          endTimestamp = Date.now() + remainingSeconds * 1000;
+        }
+        renderTimer();
+      }
+
+      // --- Event Bindings ---
+      quickCards.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectPreset(btn.dataset.preset, 0);
+        });
+      });
+
+      document.querySelectorAll("[data-load-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectPreset(btn.dataset.loadPreset, 0, { scrollToTimer: true });
+        });
+      });
+
+      document.querySelectorAll("[data-start-method]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectPreset(btn.dataset.startMethod, 0, { autoStart: true, scrollToTimer: true });
+        });
+      });
+
+      startPauseBtn.addEventListener("click", toggleStartPause);
+      miniStartPauseBtn.addEventListener("click", toggleStartPause);
+      resetBtn.addEventListener("click", resetTimer);
+      nudgeMinus.addEventListener("click", () => nudgeSeconds(-10));
+      nudgePlus.addEventListener("click", () => nudgeSeconds(10));
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+        soundIcon.textContent = soundEnabled ? "🔔" : "🔕";
+        soundLabel.textContent = soundEnabled ? "Sound On" : "Muted";
+        if (soundEnabled) ensureAudioContext();
+      });
+
+      miniScrollTopBtn.addEventListener("click", () => {
+        timerPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // Keyboard shortcuts (Space to toggle, R to reset)
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          toggleStartPause();
+        } else if (e.key === "r" || e.key === "R") {
+          resetTimer();
+        }
+      });
+
+      // --- Temperature Unit Toggle (°F / °C) ---
+      const unitBtns = document.querySelectorAll(".unit-btn");
+      const tempNodes = document.querySelectorAll(".temp-val");
+
+      unitBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const unit = btn.dataset.unit;
+          unitBtns.forEach((b) => {
+            const active = b.dataset.unit === unit;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          tempNodes.forEach((node) => {
+            node.textContent = unit === "C" ? node.dataset.c : node.dataset.f;
+          });
+        });
+      });
+
+      // --- Step Checkboxes ---
+      document.querySelectorAll(".step-item").forEach((item) => {
+        const toggleDone = () => item.classList.toggle("done");
+        item.addEventListener("click", toggleDone);
+        item.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleDone();
+          }
+        });
+      });
+
+      // --- Soft-Boiled Doneness Explorer ---
+      const donenessSlider = document.getElementById("donenessSlider");
+      const donenessReadout = document.getElementById("donenessReadout");
+      const donenessCaption = document.getElementById("donenessCaption");
+
+      const DONENESS_MAP = {
+        "5": {
+          title: "5:00 · Very Runny",
+          desc: "5:00: Just-set delicate white with an entirely liquid, warm yolk—handle gently when peeling."
+        },
+        "5.5": {
+          title: "5:30 · Soft & Saucy",
+          desc: "5:30: Tender white and a rich, runny center ideal for dipping toasted soldiers."
+        },
+        "6": {
+          title: "6:00 · Classic Runny",
+          desc: "6:00: Cleanly peelable white with a glossy, pourable golden yolk."
+        },
+        "6.5": {
+          title: "6:30 · Jammy & Glossy",
+          desc: "6:30: Firm, delicate white with a thick, honey-like yolk that clings to toast or ramen."
+        },
+        "7": {
+          title: "7:00 · Soft Custard",
+          desc: "7:00: Jammy outer rim with a creamy, spoonable center—no loose drips."
+        },
+        "7.5": {
+          title: "7:30 · Rich Custard",
+          desc: "7:30: Spreadable, fudge-textured yolk all the way through; great for salads and grain bowls."
+        },
+        "8": {
+          title: "8:00 · Medium-Set",
+          desc: "8:00: Nearly firm yolk with a moist, dark-gold center."
+        },
+        "8.5": {
+          title: "8:30 · Firm Medium",
+          desc: "8:30: Fully sliceable yolk that remains velvety rather than crumbly."
+        },
+        "9": {
+          title: "9:00 · Soft Hard-Boiled",
+          desc: "9:00: Completely set, bright yellow yolk without any dry chalkiness."
+        }
+      };
+
+      donenessSlider.addEventListener("input", () => {
+        const info = DONENESS_MAP[donenessSlider.value];
+        if (info) {
+          donenessReadout.textContent = info.title;
+          donenessCaption.textContent = info.desc;
+        }
+      });
+
+      // --- Floating Mini Timer Observer ---
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const showMini = !entry.isIntersecting && (isRunning || remainingSeconds < totalSeconds);
+              miniTimerBar.classList.toggle("visible", showMini);
+            });
+          },
+          { threshold: 0.15 }
+        );
+        observer.observe(timerPanel);
+      }
+
+      // Initialize
+      selectPreset("soft-boiled", 0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contrast Checker — WCAG Luminance &amp; AA/AAA</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f7f6f3;
+      --bg-hover: rgba(55, 53, 47, 0.05);
+      --ink-primary: #37352f;
+      --ink-secondary: #787774;
+      --ink-muted: #9b9a97;
+      --border: #e9e9e7;
+      --border-strong: #d3d1cb;
+      --pass-bg: #edf3ec;
+      --pass-ink: #25582b;
+      --pass-border: #c9dfc6;
+      --fail-bg: #fbeceb;
+      --fail-ink: #93302a;
+      --fail-border: #efc7c4;
+      --accent-bg: #f1f5f9;
+      --accent-ink: #2c4a6e;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* Header */
+    .doc-header {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .doc-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    /* Presets bar */
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .presets-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .preset-btn.active {
+      background: var(--bg-surface);
+      border-color: var(--ink-primary);
+    }
+
+    .preset-btn:focus-visible,
+    .swap-btn:focus-visible,
+    .copy-btn:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #2c4a6e;
+      outline-offset: 2px;
+    }
+
+    .preset-swatches {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .preset-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(55, 53, 47, 0.2);
+    }
+
+    .preset-dot + .preset-dot {
+      margin-left: -4px;
+    }
+
+    /* Color Pickers Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .color-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .color-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .luminance-tag {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch-picker-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(55, 53, 47, 0.18);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .color-picker-input {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .hex-input-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0 10px;
+      height: 40px;
+      transition: border-color 0.12s ease;
+    }
+
+    .hex-input-wrap.invalid {
+      border-color: var(--fail-ink);
+      background: #fffafa;
+    }
+
+    .hex-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      width: 58px;
+    }
+
+    .lightness-slider {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--ink-primary);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .slider-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      width: 36px;
+      text-align: right;
+    }
+
+    .validation-note {
+      font-size: 12px;
+      color: var(--fail-ink);
+      min-height: 16px;
+      display: none;
+    }
+
+    .validation-note.visible {
+      display: block;
+    }
+
+    /* Swap Column */
+    .swap-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swap-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 44px;
+      height: 100%;
+      min-height: 44px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--ink-primary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .swap-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .swap-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* Ratio + WCAG Matrix */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .ratio-callout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ratio-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .ratio-number {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--ink-primary);
+    }
+
+    .ratio-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      width: fit-content;
+    }
+
+    .ratio-summary.level-aaa {
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      border: 1px solid var(--pass-border);
+    }
+
+    .ratio-summary.level-aa {
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      border: 1px solid var(--pass-border);
+    }
+
+    .ratio-summary.level-large {
+      background: #fbf3db;
+      color: #6b4f12;
+      border: 1px solid #ead8a4;
+    }
+
+    .ratio-summary.level-fail {
+      background: var(--fail-bg);
+      color: var(--fail-ink);
+      border: 1px solid var(--fail-border);
+    }
+
+    .ratio-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Compliance Cards */
+    .compliance-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .compliance-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+    }
+
+    .compliance-row + .compliance-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .compliance-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .compliance-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wcag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .wcag-badge.pass {
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      border-color: var(--pass-border);
+    }
+
+    .wcag-badge.fail {
+      background: var(--fail-bg);
+      color: var(--fail-ink);
+      border-color: var(--fail-border);
+    }
+
+    /* Live Preview Block */
+    .preview-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .preview-toolbar-title {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .preview-codes {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-canvas {
+      padding: 28px 24px;
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .preview-large {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .preview-normal {
+      font-size: 16px;
+      line-height: 1.6;
+      margin: 0 0 18px;
+      max-width: 68ch;
+    }
+
+    .preview-ui-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid currentColor;
+    }
+
+    .preview-bold-large {
+      font-size: 18.67px;
+      font-weight: 700;
+    }
+
+    /* Footer note */
+    .formula-note {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .formula-note code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-page);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 720px) {
+      .page {
+        padding: 24px 16px 48px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .swap-col {
+        justify-content: stretch;
+      }
+
+      .swap-btn {
+        width: 100%;
+        height: 38px;
+        min-height: 38px;
+        flex-direction: row;
+        gap: 8px;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .compliance-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .preview-canvas {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="doc-header">
+      <div class="doc-kicker">WCAG 2.2 · Relative Luminance</div>
+      <h1>Color Contrast Checker</h1>
+      <p class="doc-subtitle">Evaluate foreground and background contrast ratios against WCAG AA and AAA readability thresholds.</p>
+    </header>
+
+    <section class="presets-row" aria-label="Color presets">
+      <span class="presets-label">Presets</span>
+      <button type="button" class="preset-btn" data-preset="0" data-fg="#37352F" data-bg="#FFFFFF">
+        <span class="preset-swatches" aria-hidden="true">
+          <span class="preset-dot" style="background: #37352F;"></span>
+          <span class="preset-dot" style="background: #FFFFFF;"></span>
+        </span>
+        <span>Notion Ink</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="1" data-fg="#5C4924" data-bg="#FBF3DB">
+        <span class="preset-swatches" aria-hidden="true">
+          <span class="preset-dot" style="background: #5C4924;"></span>
+          <span class="preset-dot" style="background: #FBF3DB;"></span>
+        </span>
+        <span>Warm Callout</span>
+      </button>
+      <button type="button" class="preset-btn" data-preset="2" data-fg="#E6EDF3" data-bg="#1F242D">
+        <span class="preset-swatches" aria-hidden="true">
+          <span class="preset-dot" style="background: #E6EDF3;"></span>
+          <span class="preset-dot" style="background: #1F242D;"></span>
+        </span>
+        <span>Slate Dark</span>
+      </button>
+    </section>
+
+    <section class="controls-grid" aria-label="Color controls">
+      <!-- Foreground -->
+      <div class="color-card">
+        <div class="color-card-header">
+          <label class="color-label" for="fg-hex">Foreground (Text)</label>
+          <span class="luminance-tag" id="fg-lum">L = 0.036</span>
+        </div>
+        <div class="input-row">
+          <div class="swatch-picker-wrap">
+            <input type="color" id="fg-picker" class="color-picker-input" value="#37352F" aria-label="Pick foreground color" />
+          </div>
+          <div class="hex-input-wrap" id="fg-hex-wrap">
+            <input type="text" id="fg-hex" class="hex-input" value="#37352F" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Foreground hex color" />
+            <button type="button" class="copy-btn" data-copy="fg" aria-label="Copy foreground hex">Copy</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="fg-lightness">Lightness</label>
+          <input type="range" id="fg-lightness" class="lightness-slider" min="0" max="100" value="20" aria-label="Foreground lightness" />
+          <span class="slider-value" id="fg-lightness-val">20%</span>
+        </div>
+        <div class="validation-note" id="fg-error" role="status">Enter a 3- or 6-digit hex code (e.g. #37352F)</div>
+      </div>
+
+      <!-- Swap -->
+      <div class="swap-col">
+        <button type="button" id="swap-btn" class="swap-btn" aria-label="Swap foreground and background colors" title="Swap foreground and background">
+          <span class="swap-icon" aria-hidden="true">⇄</span>
+          <span>Swap</span>
+        </button>
+      </div>
+
+      <!-- Background -->
+      <div class="color-card">
+        <div class="color-card-header">
+          <label class="color-label" for="bg-hex">Background</label>
+          <span class="luminance-tag" id="bg-lum">L = 1.000</span>
+        </div>
+        <div class="input-row">
+          <div class="swatch-picker-wrap">
+            <input type="color" id="bg-picker" class="color-picker-input" value="#FFFFFF" aria-label="Pick background color" />
+          </div>
+          <div class="hex-input-wrap" id="bg-hex-wrap">
+            <input type="text" id="bg-hex" class="hex-input" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background hex color" />
+            <button type="button" class="copy-btn" data-copy="bg" aria-label="Copy background hex">Copy</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="bg-lightness">Lightness</label>
+          <input type="range" id="bg-lightness" class="lightness-slider" min="0" max="100" value="100" aria-label="Background lightness" />
+          <span class="slider-value" id="bg-lightness-val">100%</span>
+        </div>
+        <div class="validation-note" id="bg-error" role="status">Enter a 3- or 6-digit hex code (e.g. #FFFFFF)</div>
+      </div>
+    </section>
+
+    <section class="results-grid" aria-label="Contrast results">
+      <div class="ratio-callout">
+        <div>
+          <div class="ratio-kicker">Contrast Ratio</div>
+          <div class="ratio-number" id="ratio-display">12.09 : 1</div>
+        </div>
+        <div class="ratio-summary level-aaa" id="ratio-summary">Passes AAA · Highest</div>
+        <div class="ratio-meta" id="ratio-meta">Range is 1.00 : 1 to 21.00 : 1</div>
+      </div>
+
+      <div class="compliance-card">
+        <div class="compliance-row">
+          <div>
+            <div class="compliance-title">Normal Text</div>
+            <div class="compliance-desc">Body copy under 18pt (24px), or under 14pt (18.67px) bold. Requires 4.5:1 (AA) or 7:1 (AAA).</div>
+          </div>
+          <div class="badge-group">
+            <span class="wcag-badge pass" id="badge-normal-aa">AA · Pass</span>
+            <span class="wcag-badge pass" id="badge-normal-aaa">AAA · Pass</span>
+          </div>
+        </div>
+
+        <div class="compliance-row">
+          <div>
+            <div class="compliance-title">Large Text</div>
+            <div class="compliance-desc">Headings 18pt (24px) regular or 14pt (18.67px) bold and larger. Requires 3:1 (AA) or 4.5:1 (AAA).</div>
+          </div>
+          <div class="badge-group">
+            <span class="wcag-badge pass" id="badge-large-aa">AA · Pass</span>
+            <span class="wcag-badge pass" id="badge-large-aaa">AAA · Pass</span>
+          </div>
+        </div>
+
+        <div class="compliance-row">
+          <div>
+            <div class="compliance-title">UI Components &amp; Graphics</div>
+            <div class="compliance-desc">Input borders, icons, focus rings, and interactive states. Requires 3:1 (AA).</div>
+          </div>
+          <div class="badge-group">
+            <span class="wcag-badge pass" id="badge-ui-aa">AA · Pass</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-section" aria-label="Live typography preview">
+      <div class="preview-toolbar">
+        <span class="preview-toolbar-title">Live Sample</span>
+        <span class="preview-codes" id="preview-codes">#37352F on #FFFFFF</span>
+      </div>
+      <div class="preview-canvas" id="preview-canvas" style="color: #37352F; background-color: #FFFFFF;">
+        <p class="preview-large">Large heading sample at 24px regular weight</p>
+        <p class="preview-normal">
+          Readable body copy at 16px helps verify how subtle luminance differences feel across longer sentences and technical documentation.
+        </p>
+        <div class="preview-ui-row">
+          <span class="preview-bold-large">18.67px Bold Heading</span>
+          <span class="preview-chip">UI Border &amp; Label</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="formula-note">
+      <span>Formula: <code>(L1 + 0.05) / (L2 + 0.05)</code> where <code>L = 0.2126R + 0.7152G + 0.0722B</code></span>
+      <span>Threshold: AA 4.5:1 · AAA 7.0:1 · Large 3.0:1</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        fg: "#37352F",
+        bg: "#FFFFFF"
+      };
+
+      const el = {
+        fgPicker: document.getElementById("fg-picker"),
+        bgPicker: document.getElementById("bg-picker"),
+        fgHex: document.getElementById("fg-hex"),
+        bgHex: document.getElementById("bg-hex"),
+        fgHexWrap: document.getElementById("fg-hex-wrap"),
+        bgHexWrap: document.getElementById("bg-hex-wrap"),
+        fgError: document.getElementById("fg-error"),
+        bgError: document.getElementById("bg-error"),
+        fgLum: document.getElementById("fg-lum"),
+        bgLum: document.getElementById("bg-lum"),
+        fgLightness: document.getElementById("fg-lightness"),
+        bgLightness: document.getElementById("bg-lightness"),
+        fgLightnessVal: document.getElementById("fg-lightness-val"),
+        bgLightnessVal: document.getElementById("bg-lightness-val"),
+        swapBtn: document.getElementById("swap-btn"),
+        ratioDisplay: document.getElementById("ratio-display"),
+        ratioSummary: document.getElementById("ratio-summary"),
+        badgeNormalAA: document.getElementById("badge-normal-aa"),
+        badgeNormalAAA: document.getElementById("badge-normal-aaa"),
+        badgeLargeAA: document.getElementById("badge-large-aa"),
+        badgeLargeAAA: document.getElementById("badge-large-aaa"),
+        badgeUiAA: document.getElementById("badge-ui-aa"),
+        previewCanvas: document.getElementById("preview-canvas"),
+        previewCodes: document.getElementById("preview-codes"),
+        presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+        copyBtns: Array.from(document.querySelectorAll(".copy-btn"))
+      };
+
+      function normalizeHex(raw) {
+        if (typeof raw !== "string") return null;
+        let s = raw.trim().replace(/^#/, "");
+        if (/^[0-9a-fA-F]{3}$/.test(s)) {
+          s = s.split("").map((ch) => ch + ch).join("");
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(s)) {
+          return "#" + s.toUpperCase();
+        }
+        return null;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0").toUpperCase();
+        return "#" + toHex(r) + toHex(g) + toHex(b);
+      }
+
+      function rgbToHsl(r, g, b) {
+        const rn = r / 255;
+        const gn = g / 255;
+        const bn = b / 255;
+        const max = Math.max(rn, gn, bn);
+        const min = Math.min(rn, gn, bn);
+        let h = 0;
+        let s = 0;
+        const l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+            case gn: h = (bn - rn) / d + 2; break;
+            case bn: h = (rn - gn) / d + 4; break;
+          }
+          h /= 6;
+        }
+        return { h: h * 360, s: s * 100, l: l * 100 };
+      }
+
+      function hslToRgb(h, s, l) {
+        const hn = h / 360;
+        const sn = s / 100;
+        const ln = l / 100;
+        if (sn === 0) {
+          const v = ln * 255;
+          return { r: v, g: v, b: v };
+        }
+        const hue2rgb = (p, q, t) => {
+          let tt = t;
+          if (tt < 0) tt += 1;
+          if (tt > 1) tt -= 1;
+          if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+          if (tt < 1 / 2) return q;
+          if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+          return p;
+        };
+        const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;
+        const p = 2 * ln - q;
+        return {
+          r: hue2rgb(p, q, hn + 1 / 3) * 255,
+          g: hue2rgb(p, q, hn) * 255,
+          b: hue2rgb(p, q, hn - 1 / 3) * 255
+        };
+      }
+
+      function relativeLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const linearize = (channel) => {
+          const c = channel / 255;
+          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
+      }
+
+      function contrastRatio(hexA, hexB) {
+        const l1 = relativeLuminance(hexA);
+        const l2 = relativeLuminance(hexB);
+        const lighter = Math.max(l1, l2);
+        const darker = Math.min(l1, l2);
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      function setBadge(node, label, passes) {
+        node.textContent = label + " · " + (passes ? "Pass" : "Fail");
+        node.classList.toggle("pass", passes);
+        node.classList.toggle("fail", !passes);
+      }
+
+      function syncLightnessControl(hex, sliderEl, valEl) {
+        const { r, g, b } = hexToRgb(hex);
+        const { l } = rgbToHsl(r, g, b);
+        const rounded = Math.round(l);
+        sliderEl.value = rounded;
+        valEl.textContent = rounded + "%";
+      }
+
+      function clearInvalid(role) {
+        const wrap = role === "fg" ? el.fgHexWrap : el.bgHexWrap;
+        const err = role === "fg" ? el.fgError : el.bgError;
+        wrap.classList.remove("invalid");
+        err.classList.remove("visible");
+      }
+
+      function render(options = {}) {
+        const { skipFgText = false, skipBgText = false } = options;
+
+        el.fgPicker.value = state.fg;
+        el.bgPicker.value = state.bg;
+
+        if (!skipFgText) el.fgHex.value = state.fg;
+        if (!skipBgText) el.bgHex.value = state.bg;
+
+        syncLightnessControl(state.fg, el.fgLightness, el.fgLightnessVal);
+        syncLightnessControl(state.bg, el.bgLightness, el.bgLightnessVal);
+
+        const lumFg = relativeLuminance(state.fg);
+        const lumBg = relativeLuminance(state.bg);
+        el.fgLum.textContent = "L = " + lumFg.toFixed(3);
+        el.bgLum.textContent = "L = " + lumBg.toFixed(3);
+
+        const ratio = contrastRatio(state.fg, state.bg);
+        el.ratioDisplay.textContent = ratio.toFixed(2) + " : 1";
+
+        const normalAA = ratio >= 4.5;
+        const normalAAA = ratio >= 7.0;
+        const largeAA = ratio >= 3.0;
+        const largeAAA = ratio >= 4.5;
+        const uiAA = ratio >= 3.0;
+
+        setBadge(el.badgeNormalAA, "AA", normalAA);
+        setBadge(el.badgeNormalAAA, "AAA", normalAAA);
+        setBadge(el.badgeLargeAA, "AA", largeAA);
+        setBadge(el.badgeLargeAAA, "AAA", largeAAA);
+        setBadge(el.badgeUiAA, "AA", uiAA);
+
+        el.ratioSummary.className = "ratio-summary";
+        if (normalAAA) {
+          el.ratioSummary.classList.add("level-aaa");
+          el.ratioSummary.textContent = "Passes AAA · Highest";
+        } else if (normalAA) {
+          el.ratioSummary.classList.add("level-aa");
+          el.ratioSummary.textContent = "Passes AA · Body & Large";
+        } else if (largeAA) {
+          el.ratioSummary.classList.add("level-large");
+          el.ratioSummary.textContent = "Large Text & UI Only (AA)";
+        } else {
+          el.ratioSummary.classList.add("level-fail");
+          el.ratioSummary.textContent = "Fails WCAG Contrast";
+        }
+
+        el.previewCanvas.style.color = state.fg;
+        el.previewCanvas.style.backgroundColor = state.bg;
+        el.previewCodes.textContent = state.fg + " on " + state.bg;
+
+        el.presetBtns.forEach((btn) => {
+          const isMatch = btn.dataset.fg.toUpperCase() === state.fg && btn.dataset.bg.toUpperCase() === state.bg;
+          btn.classList.toggle("active", isMatch);
+        });
+      }
+
+      function handleHexTyping(role, rawValue) {
+        const normalized = normalizeHex(rawValue);
+        const wrap = role === "fg" ? el.fgHexWrap : el.bgHexWrap;
+        const err = role === "fg" ? el.fgError : el.bgError;
+
+        if (normalized) {
+          state[role] = normalized;
+          wrap.classList.remove("invalid");
+          err.classList.remove("visible");
+          render({ skipFgText: role === "fg", skipBgText: role === "bg" });
+        } else {
+          wrap.classList.add("invalid");
+          err.classList.add("visible");
+        }
+      }
+
+      function handleHexBlur(role, inputEl) {
+        const normalized = normalizeHex(inputEl.value);
+        if (normalized) {
+          state[role] = normalized;
+        }
+        clearInvalid(role);
+        render();
+      }
+
+      function handleLightnessDrag(role, newL) {
+        const { r, g, b } = hexToRgb(state[role]);
+        const { h, s } = rgbToHsl(r, g, b);
+        const rgb = hslToRgb(h, s, Number(newL));
+        state[role] = rgbToHex(rgb.r, rgb.g, rgb.b);
+        clearInvalid(role);
+        render();
+      }
+
+      el.fgPicker.addEventListener("input", (e) => {
+        state.fg = e.target.value.toUpperCase();
+        clearInvalid("fg");
+        render();
+      });
+
+      el.bgPicker.addEventListener("input", (e) => {
+        state.bg = e.target.value.toUpperCase();
+        clearInvalid("bg");
+        render();
+      });
+
+      el.fgHex.addEventListener("input", (e) => handleHexTyping("fg", e.target.value));
+      el.bgHex.addEventListener("input", (e) => handleHexTyping("bg", e.target.value));
+
+      el.fgHex.addEventListener("blur", () => handleHexBlur("fg", el.fgHex));
+      el.bgHex.addEventListener("blur", () => handleHexBlur("bg", el.bgHex));
+
+      el.fgLightness.addEventListener("input", (e) => handleLightnessDrag("fg", e.target.value));
+      el.bgLightness.addEventListener("input", (e) => handleLightnessDrag("bg", e.target.value));
+
+      el.swapBtn.addEventListener("click", () => {
+        const prevFg = state.fg;
+        state.fg = state.bg;
+        state.bg = prevFg;
+        clearInvalid("fg");
+        clearInvalid("bg");
+        render();
+      });
+
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fg = btn.dataset.fg.toUpperCase();
+          state.bg = btn.dataset.bg.toUpperCase();
+          clearInvalid("fg");
+          clearInvalid("bg");
+          render();
+        });
+      });
+
+      el.copyBtns.forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetHex = state[btn.dataset.copy];
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(targetHex);
+            }
+          } catch (_) {
+            // Fallback silently if clipboard permission unavailable
+          }
+          const orig = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1200);
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

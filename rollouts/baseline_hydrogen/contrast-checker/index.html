@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WCAG Color Contrast Checker</title>
+  <style>
+    :root {
+      --bg-page: #f5f5f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #fafaf9;
+      --border: #e7e5e4;
+      --border-strong: #d6d3d1;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+      --accent: #2563eb;
+      --pass-bg: #ecfdf5;
+      --pass-border: #a7f3d0;
+      --pass-text: #065f46;
+      --fail-bg: #fef2f2;
+      --fail-border: #fecaca;
+      --fail-text: #991b1b;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 800px) {
+      .layout {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .swap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .swap-btn:hover {
+      background: #f0efed;
+      border-color: #a8a29e;
+    }
+
+    .swap-btn:active {
+      transform: scale(0.98);
+    }
+
+    .swap-btn:focus-visible,
+    .preset-btn:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .color-field {
+      margin-bottom: 16px;
+    }
+
+    .color-field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .lum-readout {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-card);
+      transition: border-color 0.15s ease;
+    }
+
+    .input-row.invalid {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 44px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+
+    input[type="color"]::-moz-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+
+    .hex-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 4px 6px;
+      text-transform: uppercase;
+    }
+
+    .hex-input:focus {
+      outline: none;
+    }
+
+    .error-msg {
+      min-height: 18px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #b91c1c;
+    }
+
+    .presets-block {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #f0efed;
+      border-color: var(--border-strong);
+    }
+
+    .preset-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preset-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .preset-codes {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .preset-swatch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ratio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ratio-value {
+      font-size: clamp(2.2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-summary {
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .ratio-summary.good {
+      background: var(--pass-bg);
+      border-color: var(--pass-border);
+      color: var(--pass-text);
+    }
+
+    .ratio-summary.poor {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: var(--fail-text);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .badges-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .badge-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .badge-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .badge-req {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .status-pill.pass {
+      background: var(--pass-bg);
+      border-color: var(--pass-border);
+      color: var(--pass-text);
+    }
+
+    .status-pill.fail {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: var(--fail-text);
+    }
+
+    .preview-box {
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      padding: 24px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .preview-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.82;
+      margin-bottom: 8px;
+    }
+
+    .preview-large {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .preview-normal {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 14px;
+      padding-top: 14px;
+      border-top: 1px solid currentColor;
+      opacity: 0.88;
+    }
+
+    .wcag-note {
+      margin: 14px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>WCAG Color Contrast Checker</h1>
+      <p class="subtitle">Test foreground and background hex pairs against WCAG 2.1/2.2 AA and AAA contrast requirements.</p>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-label="Color controls">
+        <div class="controls-header">
+          <h2 class="section-title">Colors</h2>
+          <button type="button" id="swapBtn" class="swap-btn" aria-label="Swap foreground and background colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+              <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+            Swap
+          </button>
+        </div>
+
+        <div class="color-field">
+          <label for="fgHex">
+            <span>Foreground (Text)</span>
+            <span class="lum-readout" id="fgLum">L: 0.000</span>
+          </label>
+          <div class="input-row" id="fgRow">
+            <input type="color" id="fgPicker" value="#1E293B" aria-label="Pick foreground color" />
+            <input type="text" id="fgHex" class="hex-input" value="#1E293B" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="fgError" />
+          </div>
+          <div class="error-msg" id="fgError" role="alert"></div>
+        </div>
+
+        <div class="color-field">
+          <label for="bgHex">
+            <span>Background</span>
+            <span class="lum-readout" id="bgLum">L: 1.000</span>
+          </label>
+          <div class="input-row" id="bgRow">
+            <input type="color" id="bgPicker" value="#FFFFFF" aria-label="Pick background color" />
+            <input type="text" id="bgHex" class="hex-input" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="bgError" />
+          </div>
+          <div class="error-msg" id="bgError" role="alert"></div>
+        </div>
+
+        <div class="presets-block">
+          <h2 class="section-title">Presets</h2>
+          <div class="presets-grid">
+            <button type="button" class="preset-btn" data-fg="#0F172A" data-bg="#FFFFFF">
+              <span class="preset-meta">
+                <span class="preset-name">Crisp Ink</span>
+                <span class="preset-codes">#0F172A on #FFFFFF</span>
+              </span>
+              <span class="preset-swatch" style="color: #0F172A; background: #FFFFFF;">Aa</span>
+            </button>
+
+            <button type="button" class="preset-btn" data-fg="#E2E8F0" data-bg="#0F172A">
+              <span class="preset-meta">
+                <span class="preset-name">Midnight Slate</span>
+                <span class="preset-codes">#E2E8F0 on #0F172A</span>
+              </span>
+              <span class="preset-swatch" style="color: #E2E8F0; background: #0F172A;">Aa</span>
+            </button>
+
+            <button type="button" class="preset-btn" data-fg="#C2410C" data-bg="#FFF7ED">
+              <span class="preset-meta">
+                <span class="preset-name">Warm Terracotta (AA only)</span>
+                <span class="preset-codes">#C2410C on #FFF7ED</span>
+              </span>
+              <span class="preset-swatch" style="color: #C2410C; background: #FFF7ED;">Aa</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-stack">
+        <section class="card" aria-label="Contrast ratio and WCAG compliance">
+          <h2 class="section-title" style="margin-bottom: 10px;">Contrast Ratio</h2>
+          <div class="ratio-header">
+            <div class="ratio-value" id="ratioDisplay" aria-live="polite">14.63 : 1</div>
+            <span class="ratio-summary good" id="ratioSummary">Passes AAA</span>
+          </div>
+
+          <div class="badges-grid">
+            <div class="badge-card">
+              <div class="badge-info">
+                <span class="badge-title">Normal Text — AA</span>
+                <span class="badge-req">Requires &ge; 4.5 : 1</span>
+              </div>
+              <span class="status-pill pass" id="badgeNormalAA">PASS</span>
+            </div>
+
+            <div class="badge-card">
+              <div class="badge-info">
+                <span class="badge-title">Normal Text — AAA</span>
+                <span class="badge-req">Requires &ge; 7.0 : 1</span>
+              </div>
+              <span class="status-pill pass" id="badgeNormalAAA">PASS</span>
+            </div>
+
+            <div class="badge-card">
+              <div class="badge-info">
+                <span class="badge-title">Large Text — AA</span>
+                <span class="badge-req">Requires &ge; 3.0 : 1</span>
+              </div>
+              <span class="status-pill pass" id="badgeLargeAA">PASS</span>
+            </div>
+
+            <div class="badge-card">
+              <div class="badge-info">
+                <span class="badge-title">Large Text — AAA</span>
+                <span class="badge-req">Requires &ge; 4.5 : 1</span>
+              </div>
+              <span class="status-pill pass" id="badgeLargeAAA">PASS</span>
+            </div>
+          </div>
+
+          <p class="wcag-note">
+            Large text is defined by WCAG as 18pt (24px) or 14pt bold (~18.67px) and larger.
+          </p>
+        </section>
+
+        <section class="card" aria-label="Live text preview">
+          <h2 class="section-title" style="margin-bottom: 14px;">Live Preview</h2>
+          <div class="preview-box" id="previewBox">
+            <span class="preview-tag">Sample Typography</span>
+            <p class="preview-large">Large heading text at 24px bold</p>
+            <p class="preview-normal">
+              Body copy at 16px regular weight. Good contrast makes interfaces effortless to read across different screens, lighting conditions, and visual abilities.
+            </p>
+            <div class="preview-meta">
+              <span id="previewFgCode">FG: #1E293B</span>
+              <span id="previewBgCode">BG: #FFFFFF</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const fgPicker = document.getElementById("fgPicker");
+      const fgHex = document.getElementById("fgHex");
+      const fgRow = document.getElementById("fgRow");
+      const fgError = document.getElementById("fgError");
+      const fgLumEl = document.getElementById("fgLum");
+
+      const bgPicker = document.getElementById("bgPicker");
+      const bgHex = document.getElementById("bgHex");
+      const bgRow = document.getElementById("bgRow");
+      const bgError = document.getElementById("bgError");
+      const bgLumEl = document.getElementById("bgLum");
+
+      const swapBtn = document.getElementById("swapBtn");
+      const presetBtns = document.querySelectorAll(".preset-btn");
+
+      const ratioDisplay = document.getElementById("ratioDisplay");
+      const ratioSummary = document.getElementById("ratioSummary");
+
+      const badgeNormalAA = document.getElementById("badgeNormalAA");
+      const badgeNormalAAA = document.getElementById("badgeNormalAAA");
+      const badgeLargeAA = document.getElementById("badgeLargeAA");
+      const badgeLargeAAA = document.getElementById("badgeLargeAAA");
+
+      const previewBox = document.getElementById("previewBox");
+      const previewFgCode = document.getElementById("previewFgCode");
+      const previewBgCode = document.getElementById("previewBgCode");
+
+      let currentFg = "#1E293B";
+      let currentBg = "#FFFFFF";
+
+      function normalizeHex(raw) {
+        const cleaned = raw.trim().replace(/^#/, "");
+        if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+          return (
+            "#" +
+            cleaned
+              .split("")
+              .map((ch) => ch + ch)
+              .join("")
+              .toUpperCase()
+          );
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+          return "#" + cleaned.toUpperCase();
+        }
+        return null;
+      }
+
+      function hexToRgb(hex) {
+        const value = hex.slice(1);
+        return {
+          r: parseInt(value.slice(0, 2), 16),
+          g: parseInt(value.slice(2, 4), 16),
+          b: parseInt(value.slice(4, 6), 16),
+        };
+      }
+
+      function linearizeChannel(channel255) {
+        const srgb = channel255 / 255;
+        return srgb <= 0.04045
+          ? srgb / 12.92
+          : Math.pow((srgb + 0.055) / 1.055, 2.4);
+      }
+
+      function relativeLuminance(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const R = linearizeChannel(r);
+        const G = linearizeChannel(g);
+        const B = linearizeChannel(b);
+        return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+      }
+
+      function contrastRatio(hex1, hex2) {
+        const l1 = relativeLuminance(hex1);
+        const l2 = relativeLuminance(hex2);
+        const lighter = Math.max(l1, l2);
+        const darker = Math.min(l1, l2);
+        return {
+          ratio: (lighter + 0.05) / (darker + 0.05),
+          l1,
+          l2,
+        };
+      }
+
+      function setBadge(el, passed) {
+        el.textContent = passed ? "PASS" : "FAIL";
+        el.classList.toggle("pass", passed);
+        el.classList.toggle("fail", !passed);
+      }
+
+      function render() {
+        const { ratio, l1, l2 } = contrastRatio(currentFg, currentBg);
+        ratioDisplay.textContent = `${ratio.toFixed(2)} : 1`;
+        fgLumEl.textContent = `L: ${l1.toFixed(3)}`;
+        bgLumEl.textContent = `L: ${l2.toFixed(3)}`;
+
+        const passNormalAA = ratio >= 4.5;
+        const passNormalAAA = ratio >= 7.0;
+        const passLargeAA = ratio >= 3.0;
+        const passLargeAAA = ratio >= 4.5;
+
+        setBadge(badgeNormalAA, passNormalAA);
+        setBadge(badgeNormalAAA, passNormalAAA);
+        setBadge(badgeLargeAA, passLargeAA);
+        setBadge(badgeLargeAAA, passLargeAAA);
+
+        if (passNormalAAA) {
+          ratioSummary.textContent = "Passes AAA (All text)";
+          ratioSummary.className = "ratio-summary good";
+        } else if (passNormalAA) {
+          ratioSummary.textContent = "Passes AA (Normal) & AAA (Large)";
+          ratioSummary.className = "ratio-summary good";
+        } else if (passLargeAA) {
+          ratioSummary.textContent = "Passes AA (Large text only)";
+          ratioSummary.className = "ratio-summary poor";
+        } else {
+          ratioSummary.textContent = "Fails WCAG AA";
+          ratioSummary.className = "ratio-summary poor";
+        }
+
+        previewBox.style.color = currentFg;
+        previewBox.style.backgroundColor = currentBg;
+        previewFgCode.textContent = `FG: ${currentFg}`;
+        previewBgCode.textContent = `BG: ${currentBg}`;
+      }
+
+      function setError(row, errorEl, hasError) {
+        row.classList.toggle("invalid", hasError);
+        errorEl.textContent = hasError ? "Enter a valid 3- or 6-digit hex color (e.g. #1E293B)." : "";
+      }
+
+      function applyColors(fg, bg) {
+        currentFg = fg;
+        currentBg = bg;
+        fgPicker.value = fg;
+        fgHex.value = fg;
+        bgPicker.value = bg;
+        bgHex.value = bg;
+        setError(fgRow, fgError, false);
+        setError(bgRow, bgError, false);
+        render();
+      }
+
+      fgPicker.addEventListener("input", () => {
+        const normalized = normalizeHex(fgPicker.value);
+        if (normalized) {
+          currentFg = normalized;
+          fgHex.value = normalized;
+          setError(fgRow, fgError, false);
+          render();
+        }
+      });
+
+      bgPicker.addEventListener("input", () => {
+        const normalized = normalizeHex(bgPicker.value);
+        if (normalized) {
+          currentBg = normalized;
+          bgHex.value = normalized;
+          setError(bgRow, bgError, false);
+          render();
+        }
+      });
+
+      fgHex.addEventListener("input", () => {
+        const normalized = normalizeHex(fgHex.value);
+        if (normalized) {
+          currentFg = normalized;
+          fgPicker.value = normalized;
+          setError(fgRow, fgError, false);
+          render();
+        } else {
+          setError(fgRow, fgError, true);
+        }
+      });
+
+      bgHex.addEventListener("input", () => {
+        const normalized = normalizeHex(bgHex.value);
+        if (normalized) {
+          currentBg = normalized;
+          bgPicker.value = normalized;
+          setError(bgRow, bgError, false);
+          render();
+        } else {
+          setError(bgRow, bgError, true);
+        }
+      });
+
+      fgHex.addEventListener("blur", () => {
+        const normalized = normalizeHex(fgHex.value);
+        if (normalized) {
+          fgHex.value = normalized;
+          setError(fgRow, fgError, false);
+        } else {
+          fgHex.value = currentFg;
+          setError(fgRow, fgError, false);
+        }
+      });
+
+      bgHex.addEventListener("blur", () => {
+        const normalized = normalizeHex(bgHex.value);
+        if (normalized) {
+          bgHex.value = normalized;
+          setError(bgRow, bgError, false);
+        } else {
+          bgHex.value = currentBg;
+          setError(bgRow, bgError, false);
+        }
+      });
+
+      swapBtn.addEventListener("click", () => {
+        applyColors(currentBg, currentFg);
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyColors(btn.dataset.fg, btn.dataset.bg);
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

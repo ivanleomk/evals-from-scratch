@@ -1,0 +1,2 @@
+You're an expert frontend engineer. You have access to `read_file`, `write_file`, and `bash`.
+Write a complete, self-contained interactive website in `index.html` inside the current workspace.

@@ -1,0 +1,234 @@
+{
+  "schema_version": "ATIF-v1.0",
+  "session_id": "contrast-checker-20261215_132151",
+  "agent": {
+    "name": "notion_hydrogen",
+    "model_name": "gemini-4-hydrogen"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-15T13:20:17.886953+00:00",
+      "source": "user",
+      "message": "Build a single-page WCAG color contrast checker in `index.html`. Let the user pick or type foreground and background hex colors, compute the WCAG relative luminance contrast ratio live, show AA/AAA pass/fail badges for normal and large text, and include a swap button plus 3 presets."
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-15T13:20:58.117448+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 1048,
+        "completion_tokens": 10854
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17423203821139964572",
+          "function_name": "write_file",
+          "arguments": {
+            "content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Contrast Checker \u2014 WCAG Luminance &amp; AA/AAA</title>\n  <style>\n    :root {\n      --bg-page: #ffffff;\n      --bg-surface: #f7f6f3;\n      --bg-hover: rgba(55, 53, 47, 0.05);\n      --ink-primary: #37352f;\n      --ink-secondary: #787774;\n      --ink-muted: #9b9a97;\n      --border: #e9e9e7;\n      --border-strong: #d3d1cb;\n      --pass-bg: #edf3ec;\n      --pass-ink: #25582b;\n      --pass-border: #c9dfc6;\n      --fail-bg: #fbeceb;\n      --fail-ink: #93302a;\n      --fail-border: #efc7c4;\n      --accent-bg: #f1f5f9;\n      --accent-ink: #2c4a6e;\n      --radius-sm: 4px;\n      --radius-md: 6px;\n      --radius-lg: 8px;\n      --font-sans: \"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n      --font-mono: \"SFMono-Regular\", Consolas, \"Liberation Mono\", Menlo, monospace;\n    }\n\n    *, *::before, *::after {\n      box-sizing: border-box;\n    }\n\n    html, body {\n      margin: 0;\n      padding: 0;\n      background: var(--bg-page);\n      color: var(--ink-primary);\n      font-family: var(--font-sans);\n      -webkit-font-smoothing: antialiased;\n      line-height: 1.5;\n    }\n\n    .page {\n      max-width: 900px;\n      margin: 0 auto;\n      padding: 40px 24px 64px;\n    }\n\n    /* Header */\n    .doc-header {\n      margin-bottom: 28px;\n      padding-bottom: 20px;\n      border-bottom: 1px solid var(--border);\n    }\n\n    .doc-kicker {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      font-size: 12px;\n      font-weight: 500;\n      color: var(--ink-secondary);\n      background: var(--bg-surface);\n      border: 1px solid var(--border);\n      padding: 2px 8px;\n      border-radius: var(--radius-sm);\n      margin-bottom: 10px;\n    }\n\n    h1 {\n      margin: 0 0 6px;\n      font-size: 28px;\n      font-weight: 700;\n      letter-spacing: -0.02em;\n      line-height: 1.25;\n      color: var(--ink-primary);\n    }\n\n    .doc-subtitle {\n      margin: 0;\n      font-size: 14px;\n      color: var(--ink-secondary);\n    }\n\n    /* Presets bar */\n    .presets-row {\n      display: flex;\n      flex-wrap: wrap;\n      align-items: center;\n      gap: 8px;\n      margin-bottom: 20px;\n    }\n\n    .presets-label {\n      font-size: 12px;\n      font-weight: 600;\n      text-transform: uppercase;\n      letter-spacing: 0.04em;\n      color: var(--ink-secondary);\n      margin-right: 4px;\n    }\n\n    .preset-btn {\n      display: inline-flex;\n      align-items: center;\n      gap: 8px;\n      background: var(--bg-page);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      padding: 6px 11px;\n      font-family: var(--font-sans);\n      font-size: 13px;\n      font-weight: 500;\n      color: var(--ink-primary);\n      cursor: pointer;\n      transition: background 0.12s ease, border-color 0.12s ease;\n    }\n\n    .preset-btn:hover {\n      background: var(--bg-surface);\n      border-color: var(--border-strong);\n    }\n\n    .preset-btn.active {\n      background: var(--bg-surface);\n      border-color: var(--ink-primary);\n    }\n\n    .preset-btn:focus-visible,\n    .swap-btn:focus-visible,\n    .copy-btn:focus-visible,\n    input:focus-visible {\n      outline: 2px solid #2c4a6e;\n      outline-offset: 2px;\n    }\n\n    .preset-swatches {\n      display: inline-flex;\n      align-items: center;\n    }\n\n    .preset-dot {\n      width: 13px;\n      height: 13px;\n      border-radius: 50%;\n      border: 1px solid rgba(55, 53, 47, 0.2);\n    }\n\n    .preset-dot + .preset-dot {\n      margin-left: -4px;\n    }\n\n    /* Color Pickers Grid */\n    .controls-grid {\n      display: grid;\n      grid-template-columns: 1fr auto 1fr;\n      gap: 12px;\n      align-items: stretch;\n      margin-bottom: 20px;\n    }\n\n    .color-card {\n      background: var(--bg-surface);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      padding: 16px;\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n      min-width: 0;\n    }\n\n    .color-card-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      gap: 8px;\n    }\n\n    .color-label {\n      font-size: 12px;\n      font-weight: 600;\n      text-transform: uppercase;\n      letter-spacing: 0.04em;\n      color: var(--ink-secondary);\n    }\n\n    .luminance-tag {\n      font-family: var(--font-mono);\n      font-variant-numeric: tabular-nums;\n      font-size: 11px;\n      color: var(--ink-secondary);\n      background: var(--bg-page);\n      border: 1px solid var(--border);\n      padding: 1px 6px;\n      border-radius: var(--radius-sm);\n    }\n\n    .input-row {\n      display: flex;\n      align-items: center;\n      gap: 10px;\n    }\n\n    .swatch-picker-wrap {\n      position: relative;\n      width: 40px;\n      height: 40px;\n      flex-shrink: 0;\n      border-radius: var(--radius-md);\n      border: 1px solid rgba(55, 53, 47, 0.18);\n      overflow: hidden;\n      background: #ffffff;\n    }\n\n    .color-picker-input {\n      position: absolute;\n      inset: -6px;\n      width: calc(100% + 12px);\n      height: calc(100% + 12px);\n      border: none;\n      padding: 0;\n      cursor: pointer;\n      background: transparent;\n    }\n\n    .hex-input-wrap {\n      flex: 1;\n      min-width: 0;\n      display: flex;\n      align-items: center;\n      background: var(--bg-page);\n      border: 1px solid var(--border-strong);\n      border-radius: var(--radius-md);\n      padding: 0 10px;\n      height: 40px;\n      transition: border-color 0.12s ease;\n    }\n\n    .hex-input-wrap.invalid {\n      border-color: var(--fail-ink);\n      background: #fffafa;\n    }\n\n    .hex-input {\n      width: 100%;\n      min-width: 0;\n      border: none;\n      background: transparent;\n      font-family: var(--font-mono);\n      font-variant-numeric: tabular-nums;\n      font-size: 15px;\n      font-weight: 600;\n      color: var(--ink-primary);\n      text-transform: uppercase;\n      outline: none;\n    }\n\n    .copy-btn {\n      background: transparent;\n      border: none;\n      color: var(--ink-secondary);\n      font-size: 12px;\n      font-family: var(--font-sans);\n      cursor: pointer;\n      padding: 4px 6px;\n      border-radius: var(--radius-sm);\n      flex-shrink: 0;\n    }\n\n    .copy-btn:hover {\n      background: var(--bg-hover);\n      color: var(--ink-primary);\n    }\n\n    .slider-row {\n      display: flex;\n      align-items: center;\n      gap: 10px;\n    }\n\n    .slider-label {\n      font-size: 12px;\n      color: var(--ink-secondary);\n      white-space: nowrap;\n      width: 58px;\n    }\n\n    .lightness-slider {\n      flex: 1;\n      min-width: 0;\n      accent-color: var(--ink-primary);\n      cursor: pointer;\n      height: 4px;\n    }\n\n    .slider-value {\n      font-family: var(--font-mono);\n      font-variant-numeric: tabular-nums;\n      font-size: 12px;\n      color: var(--ink-secondary);\n      width: 36px;\n      text-align: right;\n    }\n\n    .validation-note {\n      font-size: 12px;\n      color: var(--fail-ink);\n      min-height: 16px;\n      display: none;\n    }\n\n    .validation-note.visible {\n      display: block;\n    }\n\n    /* Swap Column */\n    .swap-col {\n      display: flex;\n      align-items: center;\n      justify-content: center;\n    }\n\n    .swap-btn {\n      display: inline-flex;\n      flex-direction: column;\n      align-items: center;\n      justify-content: center;\n      gap: 4px;\n      width: 44px;\n      height: 100%;\n      min-height: 44px;\n      background: var(--bg-page);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      color: var(--ink-primary);\n      cursor: pointer;\n      font-family: var(--font-sans);\n      font-size: 11px;\n      font-weight: 500;\n      transition: background 0.12s ease, border-color 0.12s ease;\n    }\n\n    .swap-btn:hover {\n      background: var(--bg-surface);\n      border-color: var(--border-strong);\n    }\n\n    .swap-icon {\n      font-size: 16px;\n      line-height: 1;\n    }\n\n    /* Ratio + WCAG Matrix */\n    .results-grid {\n      display: grid;\n      grid-template-columns: 260px 1fr;\n      gap: 16px;\n      margin-bottom: 20px;\n    }\n\n    .ratio-callout {\n      background: var(--bg-surface);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      padding: 20px;\n      display: flex;\n      flex-direction: column;\n      justify-content: space-between;\n      gap: 12px;\n    }\n\n    .ratio-kicker {\n      font-size: 12px;\n      font-weight: 600;\n      text-transform: uppercase;\n      letter-spacing: 0.04em;\n      color: var(--ink-secondary);\n    }\n\n    .ratio-number {\n      font-family: var(--font-mono);\n      font-variant-numeric: tabular-nums;\n      font-size: 40px;\n      font-weight: 700;\n      letter-spacing: -0.03em;\n      line-height: 1.05;\n      color: var(--ink-primary);\n    }\n\n    .ratio-summary {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      font-size: 13px;\n      font-weight: 500;\n      padding: 4px 10px;\n      border-radius: var(--radius-sm);\n      width: fit-content;\n    }\n\n    .ratio-summary.level-aaa {\n      background: var(--pass-bg);\n      color: var(--pass-ink);\n      border: 1px solid var(--pass-border);\n    }\n\n    .ratio-summary.level-aa {\n      background: var(--pass-bg);\n      color: var(--pass-ink);\n      border: 1px solid var(--pass-border);\n    }\n\n    .ratio-summary.level-large {\n      background: #fbf3db;\n      color: #6b4f12;\n      border: 1px solid #ead8a4;\n    }\n\n    .ratio-summary.level-fail {\n      background: var(--fail-bg);\n      color: var(--fail-ink);\n      border: 1px solid var(--fail-border);\n    }\n\n    .ratio-meta {\n      font-size: 12px;\n      color: var(--ink-secondary);\n      border-top: 1px solid var(--border);\n      padding-top: 10px;\n    }\n\n    /* Compliance Cards */\n    .compliance-card {\n      background: var(--bg-page);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      overflow: hidden;\n      display: flex;\n      flex-direction: column;\n    }\n\n    .compliance-row {\n      display: grid;\n      grid-template-columns: 1fr auto auto;\n      align-items: center;\n      gap: 14px;\n      padding: 15px 18px;\n    }\n\n    .compliance-row + .compliance-row {\n      border-top: 1px solid var(--border);\n    }\n\n    .compliance-title {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--ink-primary);\n      margin-bottom: 2px;\n    }\n\n    .compliance-desc {\n      font-size: 12px;\n      color: var(--ink-secondary);\n    }\n\n    .badge-group {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n    }\n\n    .wcag-badge {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      font-size: 12px;\n      font-weight: 600;\n      font-family: var(--font-mono);\n      font-variant-numeric: tabular-nums;\n      padding: 5px 10px;\n      border-radius: var(--radius-sm);\n      border: 1px solid transparent;\n      white-space: nowrap;\n    }\n\n    .wcag-badge.pass {\n      background: var(--pass-bg);\n      color: var(--pass-ink);\n      border-color: var(--pass-border);\n    }\n\n    .wcag-badge.fail {\n      background: var(--fail-bg);\n      color: var(--fail-ink);\n      border-color: var(--fail-border);\n    }\n\n    /* Live Preview Block */\n    .preview-section {\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      overflow: hidden;\n    }\n\n    .preview-toolbar {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      gap: 12px;\n      padding: 10px 16px;\n      background: var(--bg-surface);\n      border-bottom: 1px solid var(--border);\n      font-size: 12px;\n      color: var(--ink-secondary);\n    }\n\n    .preview-toolbar-title {\n      font-weight: 600;\n      text-transform: uppercase;\n      letter-spacing: 0.04em;\n    }\n\n    .preview-codes {\n      font-family: var(--font-mono);\n      font-variant-numeric: tabular-nums;\n    }\n\n    .preview-canvas {\n      padding: 28px 24px;\n      transition: background-color 0.1s ease, color 0.1s ease;\n    }\n\n    .preview-large {\n      font-size: 24px;\n      font-weight: 600;\n      line-height: 1.3;\n      margin: 0 0 12px;\n      letter-spacing: -0.01em;\n    }\n\n    .preview-normal {\n      font-size: 16px;\n      line-height: 1.6;\n      margin: 0 0 18px;\n      max-width: 68ch;\n    }\n\n    .preview-ui-row {\n      display: flex;\n      flex-wrap: wrap;\n      align-items: center;\n      gap: 12px;\n    }\n\n    .preview-chip {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      font-size: 13px;\n      font-weight: 500;\n      padding: 5px 12px;\n      border-radius: var(--radius-sm);\n      border: 1.5px solid currentColor;\n    }\n\n    .preview-bold-large {\n      font-size: 18.67px;\n      font-weight: 700;\n    }\n\n    /* Footer note */\n    .formula-note {\n      margin-top: 20px;\n      padding: 12px 16px;\n      background: var(--bg-surface);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-md);\n      font-size: 12px;\n      color: var(--ink-secondary);\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: space-between;\n      gap: 8px;\n    }\n\n    .formula-note code {\n      font-family: var(--font-mono);\n      font-size: 11px;\n      background: var(--bg-page);\n      padding: 1px 5px;\n      border-radius: 3px;\n      border: 1px solid var(--border);\n      color: var(--ink-primary);\n    }\n\n    /* Mobile responsive */\n    @media (max-width: 720px) {\n      .page {\n        padding: 24px 16px 48px;\n      }\n\n      h1 {\n        font-size: 23px;\n      }\n\n      .controls-grid {\n        grid-template-columns: 1fr;\n      }\n\n      .swap-col {\n        justify-content: stretch;\n      }\n\n      .swap-btn {\n        width: 100%;\n        height: 38px;\n        min-height: 38px;\n        flex-direction: row;\n        gap: 8px;\n      }\n\n      .results-grid {\n        grid-template-columns: 1fr;\n      }\n\n      .compliance-row {\n        grid-template-columns: 1fr;\n        gap: 10px;\n      }\n\n      .preview-canvas {\n        padding: 20px 16px;\n      }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"page\">\n    <header class=\"doc-header\">\n      <div class=\"doc-kicker\">WCAG 2.2 \u00b7 Relative Luminance</div>\n      <h1>Color Contrast Checker</h1>\n      <p class=\"doc-subtitle\">Evaluate foreground and background contrast ratios against WCAG AA and AAA readability thresholds.</p>\n    </header>\n\n    <section class=\"presets-row\" aria-label=\"Color presets\">\n      <span class=\"presets-label\">Presets</span>\n      <button type=\"button\" class=\"preset-btn\" data-preset=\"0\" data-fg=\"#37352F\" data-bg=\"#FFFFFF\">\n        <span class=\"preset-swatches\" aria-hidden=\"true\">\n          <span class=\"preset-dot\" style=\"background: #37352F;\"></span>\n          <span class=\"preset-dot\" style=\"background: #FFFFFF;\"></span>\n        </span>\n        <span>Notion Ink</span>\n      </button>\n      <button type=\"button\" class=\"preset-btn\" data-preset=\"1\" data-fg=\"#5C4924\" data-bg=\"#FBF3DB\">\n        <span class=\"preset-swatches\" aria-hidden=\"true\">\n          <span class=\"preset-dot\" style=\"background: #5C4924;\"></span>\n          <span class=\"preset-dot\" style=\"background: #FBF3DB;\"></span>\n        </span>\n        <span>Warm Callout</span>\n      </button>\n      <button type=\"button\" class=\"preset-btn\" data-preset=\"2\" data-fg=\"#E6EDF3\" data-bg=\"#1F242D\">\n        <span class=\"preset-swatches\" aria-hidden=\"true\">\n          <span class=\"preset-dot\" style=\"background: #E6EDF3;\"></span>\n          <span class=\"preset-dot\" style=\"background: #1F242D;\"></span>\n        </span>\n        <span>Slate Dark</span>\n      </button>\n    </section>\n\n    <section class=\"controls-grid\" aria-label=\"Color controls\">\n      <!-- Foreground -->\n      <div class=\"color-card\">\n        <div class=\"color-card-header\">\n          <label class=\"color-label\" for=\"fg-hex\">Foreground (Text)</label>\n          <span class=\"luminance-tag\" id=\"fg-lum\">L = 0.036</span>\n        </div>\n        <div class=\"input-row\">\n          <div class=\"swatch-picker-wrap\">\n            <input type=\"color\" id=\"fg-picker\" class=\"color-picker-input\" value=\"#37352F\" aria-label=\"Pick foreground color\" />\n          </div>\n          <div class=\"hex-input-wrap\" id=\"fg-hex-wrap\">\n            <input type=\"text\" id=\"fg-hex\" class=\"hex-input\" value=\"#37352F\" maxlength=\"7\" spellcheck=\"false\" autocomplete=\"off\" aria-label=\"Foreground hex color\" />\n            <button type=\"button\" class=\"copy-btn\" data-copy=\"fg\" aria-label=\"Copy foreground hex\">Copy</button>\n          </div>\n        </div>\n        <div class=\"slider-row\">\n          <label class=\"slider-label\" for=\"fg-lightness\">Lightness</label>\n          <input type=\"range\" id=\"fg-lightness\" class=\"lightness-slider\" min=\"0\" max=\"100\" value=\"20\" aria-label=\"Foreground lightness\" />\n          <span class=\"slider-value\" id=\"fg-lightness-val\">20%</span>\n        </div>\n        <div class=\"validation-note\" id=\"fg-error\" role=\"status\">Enter a 3- or 6-digit hex code (e.g. #37352F)</div>\n      </div>\n\n      <!-- Swap -->\n      <div class=\"swap-col\">\n        <button type=\"button\" id=\"swap-btn\" class=\"swap-btn\" aria-label=\"Swap foreground and background colors\" title=\"Swap foreground and background\">\n          <span class=\"swap-icon\" aria-hidden=\"true\">\u21c4</span>\n          <span>Swap</span>\n        </button>\n      </div>\n\n      <!-- Background -->\n      <div class=\"color-card\">\n        <div class=\"color-card-header\">\n          <label class=\"color-label\" for=\"bg-hex\">Background</label>\n          <span class=\"luminance-tag\" id=\"bg-lum\">L = 1.000</span>\n        </div>\n        <div class=\"input-row\">\n          <div class=\"swatch-picker-wrap\">\n            <input type=\"color\" id=\"bg-picker\" class=\"color-picker-input\" value=\"#FFFFFF\" aria-label=\"Pick background color\" />\n          </div>\n          <div class=\"hex-input-wrap\" id=\"bg-hex-wrap\">\n            <input type=\"text\" id=\"bg-hex\" class=\"hex-input\" value=\"#FFFFFF\" maxlength=\"7\" spellcheck=\"false\" autocomplete=\"off\" aria-label=\"Background hex color\" />\n            <button type=\"button\" class=\"copy-btn\" data-copy=\"bg\" aria-label=\"Copy background hex\">Copy</button>\n          </div>\n        </div>\n        <div class=\"slider-row\">\n          <label class=\"slider-label\" for=\"bg-lightness\">Lightness</label>\n          <input type=\"range\" id=\"bg-lightness\" class=\"lightness-slider\" min=\"0\" max=\"100\" value=\"100\" aria-label=\"Background lightness\" />\n          <span class=\"slider-value\" id=\"bg-lightness-val\">100%</span>\n        </div>\n        <div class=\"validation-note\" id=\"bg-error\" role=\"status\">Enter a 3- or 6-digit hex code (e.g. #FFFFFF)</div>\n      </div>\n    </section>\n\n    <section class=\"results-grid\" aria-label=\"Contrast results\">\n      <div class=\"ratio-callout\">\n        <div>\n          <div class=\"ratio-kicker\">Contrast Ratio</div>\n          <div class=\"ratio-number\" id=\"ratio-display\">12.09 : 1</div>\n        </div>\n        <div class=\"ratio-summary level-aaa\" id=\"ratio-summary\">Passes AAA \u00b7 Highest</div>\n        <div class=\"ratio-meta\" id=\"ratio-meta\">Range is 1.00 : 1 to 21.00 : 1</div>\n      </div>\n\n      <div class=\"compliance-card\">\n        <div class=\"compliance-row\">\n          <div>\n            <div class=\"compliance-title\">Normal Text</div>\n            <div class=\"compliance-desc\">Body copy under 18pt (24px), or under 14pt (18.67px) bold. Requires 4.5:1 (AA) or 7:1 (AAA).</div>\n          </div>\n          <div class=\"badge-group\">\n            <span class=\"wcag-badge pass\" id=\"badge-normal-aa\">AA \u00b7 Pass</span>\n            <span class=\"wcag-badge pass\" id=\"badge-normal-aaa\">AAA \u00b7 Pass</span>\n          </div>\n        </div>\n\n        <div class=\"compliance-row\">\n          <div>\n            <div class=\"compliance-title\">Large Text</div>\n            <div class=\"compliance-desc\">Headings 18pt (24px) regular or 14pt (18.67px) bold and larger. Requires 3:1 (AA) or 4.5:1 (AAA).</div>\n          </div>\n          <div class=\"badge-group\">\n            <span class=\"wcag-badge pass\" id=\"badge-large-aa\">AA \u00b7 Pass</span>\n            <span class=\"wcag-badge pass\" id=\"badge-large-aaa\">AAA \u00b7 Pass</span>\n          </div>\n        </div>\n\n        <div class=\"compliance-row\">\n          <div>\n            <div class=\"compliance-title\">UI Components &amp; Graphics</div>\n            <div class=\"compliance-desc\">Input borders, icons, focus rings, and interactive states. Requires 3:1 (AA).</div>\n          </div>\n          <div class=\"badge-group\">\n            <span class=\"wcag-badge pass\" id=\"badge-ui-aa\">AA \u00b7 Pass</span>\n          </div>\n        </div>\n      </div>\n    </section>\n\n    <section class=\"preview-section\" aria-label=\"Live typography preview\">\n      <div class=\"preview-toolbar\">\n        <span class=\"preview-toolbar-title\">Live Sample</span>\n        <span class=\"preview-codes\" id=\"preview-codes\">#37352F on #FFFFFF</span>\n      </div>\n      <div class=\"preview-canvas\" id=\"preview-canvas\" style=\"color: #37352F; background-color: #FFFFFF;\">\n        <p class=\"preview-large\">Large heading sample at 24px regular weight</p>\n        <p class=\"preview-normal\">\n          Readable body copy at 16px helps verify how subtle luminance differences feel across longer sentences and technical documentation.\n        </p>\n        <div class=\"preview-ui-row\">\n          <span class=\"preview-bold-large\">18.67px Bold Heading</span>\n          <span class=\"preview-chip\">UI Border &amp; Label</span>\n        </div>\n      </div>\n    </section>\n\n    <footer class=\"formula-note\">\n      <span>Formula: <code>(L1 + 0.05) / (L2 + 0.05)</code> where <code>L = 0.2126R + 0.7152G + 0.0722B</code></span>\n      <span>Threshold: AA 4.5:1 \u00b7 AAA 7.0:1 \u00b7 Large 3.0:1</span>\n    </footer>\n  </main>\n\n  <script>\n    (function () {\n      const state = {\n        fg: \"#37352F\",\n        bg: \"#FFFFFF\"\n      };\n\n      const el = {\n        fgPicker: document.getElementById(\"fg-picker\"),\n        bgPicker: document.getElementById(\"bg-picker\"),\n        fgHex: document.getElementById(\"fg-hex\"),\n        bgHex: document.getElementById(\"bg-hex\"),\n        fgHexWrap: document.getElementById(\"fg-hex-wrap\"),\n        bgHexWrap: document.getElementById(\"bg-hex-wrap\"),\n        fgError: document.getElementById(\"fg-error\"),\n        bgError: document.getElementById(\"bg-error\"),\n        fgLum: document.getElementById(\"fg-lum\"),\n        bgLum: document.getElementById(\"bg-lum\"),\n        fgLightness: document.getElementById(\"fg-lightness\"),\n        bgLightness: document.getElementById(\"bg-lightness\"),\n        fgLightnessVal: document.getElementById(\"fg-lightness-val\"),\n        bgLightnessVal: document.getElementById(\"bg-lightness-val\"),\n        swapBtn: document.getElementById(\"swap-btn\"),\n        ratioDisplay: document.getElementById(\"ratio-display\"),\n        ratioSummary: document.getElementById(\"ratio-summary\"),\n        badgeNormalAA: document.getElementById(\"badge-normal-aa\"),\n        badgeNormalAAA: document.getElementById(\"badge-normal-aaa\"),\n        badgeLargeAA: document.getElementById(\"badge-large-aa\"),\n        badgeLargeAAA: document.getElementById(\"badge-large-aaa\"),\n        badgeUiAA: document.getElementById(\"badge-ui-aa\"),\n        previewCanvas: document.getElementById(\"preview-canvas\"),\n        previewCodes: document.getElementById(\"preview-codes\"),\n        presetBtns: Array.from(document.querySelectorAll(\".preset-btn\")),\n        copyBtns: Array.from(document.querySelectorAll(\".copy-btn\"))\n      };\n\n      function normalizeHex(raw) {\n        if (typeof raw !== \"string\") return null;\n        let s = raw.trim().replace(/^#/, \"\");\n        if (/^[0-9a-fA-F]{3}$/.test(s)) {\n          s = s.split(\"\").map((ch) => ch + ch).join(\"\");\n        }\n        if (/^[0-9a-fA-F]{6}$/.test(s)) {\n          return \"#\" + s.toUpperCase();\n        }\n        return null;\n      }\n\n      function hexToRgb(hex) {\n        const clean = hex.replace(\"#\", \"\");\n        return {\n          r: parseInt(clean.slice(0, 2), 16),\n          g: parseInt(clean.slice(2, 4), 16),\n          b: parseInt(clean.slice(4, 6), 16)\n        };\n      }\n\n      function rgbToHex(r, g, b) {\n        const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, \"0\").toUpperCase();\n        return \"#\" + toHex(r) + toHex(g) + toHex(b);\n      }\n\n      function rgbToHsl(r, g, b) {\n        const rn = r / 255;\n        const gn = g / 255;\n        const bn = b / 255;\n        const max = Math.max(rn, gn, bn);\n        const min = Math.min(rn, gn, bn);\n        let h = 0;\n        let s = 0;\n        const l = (max + min) / 2;\n\n        if (max !== min) {\n          const d = max - min;\n          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);\n          switch (max) {\n            case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;\n            case gn: h = (bn - rn) / d + 2; break;\n            case bn: h = (rn - gn) / d + 4; break;\n          }\n          h /= 6;\n        }\n        return { h: h * 360, s: s * 100, l: l * 100 };\n      }\n\n      function hslToRgb(h, s, l) {\n        const hn = h / 360;\n        const sn = s / 100;\n        const ln = l / 100;\n        if (sn === 0) {\n          const v = ln * 255;\n          return { r: v, g: v, b: v };\n        }\n        const hue2rgb = (p, q, t) => {\n          let tt = t;\n          if (tt < 0) tt += 1;\n          if (tt > 1) tt -= 1;\n          if (tt < 1 / 6) return p + (q - p) * 6 * tt;\n          if (tt < 1 / 2) return q;\n          if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;\n          return p;\n        };\n        const q = ln < 0.5 ? ln * (1 + sn) : ln + sn - ln * sn;\n        const p = 2 * ln - q;\n        return {\n          r: hue2rgb(p, q, hn + 1 / 3) * 255,\n          g: hue2rgb(p, q, hn) * 255,\n          b: hue2rgb(p, q, hn - 1 / 3) * 255\n        };\n      }\n\n      function relativeLuminance(hex) {\n        const { r, g, b } = hexToRgb(hex);\n        const linearize = (channel) => {\n          const c = channel / 255;\n          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);\n        };\n        return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);\n      }\n\n      function contrastRatio(hexA, hexB) {\n        const l1 = relativeLuminance(hexA);\n        const l2 = relativeLuminance(hexB);\n        const lighter = Math.max(l1, l2);\n        const darker = Math.min(l1, l2);\n        return (lighter + 0.05) / (darker + 0.05);\n      }\n\n      function setBadge(node, label, passes) {\n        node.textContent = label + \" \u00b7 \" + (passes ? \"Pass\" : \"Fail\");\n        node.classList.toggle(\"pass\", passes);\n        node.classList.toggle(\"fail\", !passes);\n      }\n\n      function syncLightnessControl(hex, sliderEl, valEl) {\n        const { r, g, b } = hexToRgb(hex);\n        const { l } = rgbToHsl(r, g, b);\n        const rounded = Math.round(l);\n        sliderEl.value = rounded;\n        valEl.textContent = rounded + \"%\";\n      }\n\n      function clearInvalid(role) {\n        const wrap = role === \"fg\" ? el.fgHexWrap : el.bgHexWrap;\n        const err = role === \"fg\" ? el.fgError : el.bgError;\n        wrap.classList.remove(\"invalid\");\n        err.classList.remove(\"visible\");\n      }\n\n      function render(options = {}) {\n        const { skipFgText = false, skipBgText = false } = options;\n\n        el.fgPicker.value = state.fg;\n        el.bgPicker.value = state.bg;\n\n        if (!skipFgText) el.fgHex.value = state.fg;\n        if (!skipBgText) el.bgHex.value = state.bg;\n\n        syncLightnessControl(state.fg, el.fgLightness, el.fgLightnessVal);\n        syncLightnessControl(state.bg, el.bgLightness, el.bgLightnessVal);\n\n        const lumFg = relativeLuminance(state.fg);\n        const lumBg = relativeLuminance(state.bg);\n        el.fgLum.textContent = \"L = \" + lumFg.toFixed(3);\n        el.bgLum.textContent = \"L = \" + lumBg.toFixed(3);\n\n        const ratio = contrastRatio(state.fg, state.bg);\n        el.ratioDisplay.textContent = ratio.toFixed(2) + \" : 1\";\n\n        const normalAA = ratio >= 4.5;\n        const normalAAA = ratio >= 7.0;\n        const largeAA = ratio >= 3.0;\n        const largeAAA = ratio >= 4.5;\n        const uiAA = ratio >= 3.0;\n\n        setBadge(el.badgeNormalAA, \"AA\", normalAA);\n        setBadge(el.badgeNormalAAA, \"AAA\", normalAAA);\n        setBadge(el.badgeLargeAA, \"AA\", largeAA);\n        setBadge(el.badgeLargeAAA, \"AAA\", largeAAA);\n        setBadge(el.badgeUiAA, \"AA\", uiAA);\n\n        el.ratioSummary.className = \"ratio-summary\";\n        if (normalAAA) {\n          el.ratioSummary.classList.add(\"level-aaa\");\n          el.ratioSummary.textContent = \"Passes AAA \u00b7 Highest\";\n        } else if (normalAA) {\n          el.ratioSummary.classList.add(\"level-aa\");\n          el.ratioSummary.textContent = \"Passes AA \u00b7 Body & Large\";\n        } else if (largeAA) {\n          el.ratioSummary.classList.add(\"level-large\");\n          el.ratioSummary.textContent = \"Large Text & UI Only (AA)\";\n        } else {\n          el.ratioSummary.classList.add(\"level-fail\");\n          el.ratioSummary.textContent = \"Fails WCAG Contrast\";\n        }\n\n        el.previewCanvas.style.color = state.fg;\n        el.previewCanvas.style.backgroundColor = state.bg;\n        el.previewCodes.textContent = state.fg + \" on \" + state.bg;\n\n        el.presetBtns.forEach((btn) => {\n          const isMatch = btn.dataset.fg.toUpperCase() === state.fg && btn.dataset.bg.toUpperCase() === state.bg;\n          btn.classList.toggle(\"active\", isMatch);\n        });\n      }\n\n      function handleHexTyping(role, rawValue) {\n        const normalized = normalizeHex(rawValue);\n        const wrap = role === \"fg\" ? el.fgHexWrap : el.bgHexWrap;\n        const err = role === \"fg\" ? el.fgError : el.bgError;\n\n        if (normalized) {\n          state[role] = normalized;\n          wrap.classList.remove(\"invalid\");\n          err.classList.remove(\"visible\");\n          render({ skipFgText: role === \"fg\", skipBgText: role === \"bg\" });\n        } else {\n          wrap.classList.add(\"invalid\");\n          err.classList.add(\"visible\");\n        }\n      }\n\n      function handleHexBlur(role, inputEl) {\n        const normalized = normalizeHex(inputEl.value);\n        if (normalized) {\n          state[role] = normalized;\n        }\n        clearInvalid(role);\n        render();\n      }\n\n      function handleLightnessDrag(role, newL) {\n        const { r, g, b } = hexToRgb(state[role]);\n        const { h, s } = rgbToHsl(r, g, b);\n        const rgb = hslToRgb(h, s, Number(newL));\n        state[role] = rgbToHex(rgb.r, rgb.g, rgb.b);\n        clearInvalid(role);\n        render();\n      }\n\n      el.fgPicker.addEventListener(\"input\", (e) => {\n        state.fg = e.target.value.toUpperCase();\n        clearInvalid(\"fg\");\n        render();\n      });\n\n      el.bgPicker.addEventListener(\"input\", (e) => {\n        state.bg = e.target.value.toUpperCase();\n        clearInvalid(\"bg\");\n        render();\n      });\n\n      el.fgHex.addEventListener(\"input\", (e) => handleHexTyping(\"fg\", e.target.value));\n      el.bgHex.addEventListener(\"input\", (e) => handleHexTyping(\"bg\", e.target.value));\n\n      el.fgHex.addEventListener(\"blur\", () => handleHexBlur(\"fg\", el.fgHex));\n      el.bgHex.addEventListener(\"blur\", () => handleHexBlur(\"bg\", el.bgHex));\n\n      el.fgLightness.addEventListener(\"input\", (e) => handleLightnessDrag(\"fg\", e.target.value));\n      el.bgLightness.addEventListener(\"input\", (e) => handleLightnessDrag(\"bg\", e.target.value));\n\n      el.swapBtn.addEventListener(\"click\", () => {\n        const prevFg = state.fg;\n        state.fg = state.bg;\n        state.bg = prevFg;\n        clearInvalid(\"fg\");\n        clearInvalid(\"bg\");\n        render();\n      });\n\n      el.presetBtns.forEach((btn) => {\n        btn.addEventListener(\"click\", () => {\n          state.fg = btn.dataset.fg.toUpperCase();\n          state.bg = btn.dataset.bg.toUpperCase();\n          clearInvalid(\"fg\");\n          clearInvalid(\"bg\");\n          render();\n        });\n      });\n\n      el.copyBtns.forEach((btn) => {\n        btn.addEventListener(\"click\", async () => {\n          const targetHex = state[btn.dataset.copy];\n          try {\n            if (navigator.clipboard && navigator.clipboard.writeText) {\n              await navigator.clipboard.writeText(targetHex);\n            }\n          } catch (_) {\n            // Fallback silently if clipboard permission unavailable\n          }\n          const orig = btn.textContent;\n          btn.textContent = \"Copied\";\n          setTimeout(() => {\n            btn.textContent = orig;\n          }, 1200);\n        });\n      });\n\n      render();\n    })();\n  </script>\n</body>\n</html>\n",
+            "path": "index.html"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17423203821139964572",
+            "content": "Wrote 32,371 bytes to index.html"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-15T13:21:02.945236+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 12454,
+        "completion_tokens": 27
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_4285416447115718380",
+          "function_name": "browser_open",
+          "arguments": {
+            "url": "index.html",
+            "viewport": "desktop"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_4285416447115718380",
+            "content": "{\n  \"title\": \"Contrast Checker \\u2014 WCAG Luminance & AA/AAA\",\n  \"viewport_width\": 1280,\n  \"scroll_width\": 1280,\n  \"horizontal_overflow_px\": 0,\n  \"interactive_elements\": 12,\n  \"console_errors\": [],\n  \"page_errors\": [],\n  \"screenshot\": \"screenshot_01_desktop.png\"\n}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-15T13:21:11.181670+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 13770,
+        "completion_tokens": 26
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_17324258177873380531",
+          "function_name": "browser_click",
+          "arguments": {
+            "selector": "button[data-preset=\"1\"]"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_17324258177873380531",
+            "content": "{\n  \"title\": \"Contrast Checker \\u2014 WCAG Luminance & AA/AAA\",\n  \"viewport_width\": 1280,\n  \"scroll_width\": 1280,\n  \"horizontal_overflow_px\": 0,\n  \"interactive_elements\": 12,\n  \"console_errors\": [],\n  \"page_errors\": [],\n  \"screenshot\": \"screenshot_02_click.png\"\n}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-15T13:21:16.717761+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 15091,
+        "completion_tokens": 26
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_6703397053967248596",
+          "function_name": "browser_click",
+          "arguments": {
+            "selector": "button[data-preset=\"2\"]"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_6703397053967248596",
+            "content": "{\n  \"title\": \"Contrast Checker \\u2014 WCAG Luminance & AA/AAA\",\n  \"viewport_width\": 1280,\n  \"scroll_width\": 1280,\n  \"horizontal_overflow_px\": 0,\n  \"interactive_elements\": 12,\n  \"console_errors\": [],\n  \"page_errors\": [],\n  \"screenshot\": \"screenshot_03_click.png\"\n}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-15T13:21:22.938654+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 16373,
+        "completion_tokens": 22
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_13802160127764678867",
+          "function_name": "browser_click",
+          "arguments": {
+            "selector": "#swap-btn"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_13802160127764678867",
+            "content": "{\n  \"title\": \"Contrast Checker \\u2014 WCAG Luminance & AA/AAA\",\n  \"viewport_width\": 1280,\n  \"scroll_width\": 1280,\n  \"horizontal_overflow_px\": 0,\n  \"interactive_elements\": 12,\n  \"console_errors\": [],\n  \"page_errors\": [],\n  \"screenshot\": \"screenshot_04_click.png\"\n}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-15T13:21:32.191159+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 17634,
+        "completion_tokens": 33
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_832390362895770657",
+          "function_name": "browser_drag",
+          "arguments": {
+            "dx": 120,
+            "dy": 0,
+            "selector": "#fg-lightness"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_832390362895770657",
+            "content": "{\n  \"title\": \"Contrast Checker \\u2014 WCAG Luminance & AA/AAA\",\n  \"viewport_width\": 1280,\n  \"scroll_width\": 1280,\n  \"horizontal_overflow_px\": 0,\n  \"interactive_elements\": 12,\n  \"console_errors\": [],\n  \"page_errors\": [],\n  \"screenshot\": \"screenshot_05_drag.png\"\n}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-15T13:21:39.070531+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 18953,
+        "completion_tokens": 26
+      },
+      "tool_calls": [
+        {
+          "tool_call_id": "call_13122980981133078107",
+          "function_name": "browser_open",
+          "arguments": {
+            "url": "index.html",
+            "viewport": "mobile"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_13122980981133078107",
+            "content": "{\n  \"title\": \"Contrast Checker \\u2014 WCAG Luminance & AA/AAA\",\n  \"viewport_width\": 390,\n  \"scroll_width\": 390,\n  \"horizontal_overflow_px\": 0,\n  \"interactive_elements\": 12,\n  \"console_errors\": [],\n  \"page_errors\": [],\n  \"screenshot\": \"screenshot_06_mobile.png\"\n}"
+          }
+        ]
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-15T13:21:51.649282+00:00",
+      "source": "agent",
+      "model_name": "gemini-4-hydrogen",
+      "message": "Built a single-page WCAG Color Contrast Checker in `index.html`.\n\n### Features Implemented\n- **Foreground & Background Color Controls (`#fg-picker`, `#fg-hex`, `#bg-picker`, `#bg-hex`)**: Supports both native color pickers and typed 3- or 6-digit hex codes with validation feedback, copy buttons, and per-color HSL lightness sliders (`#fg-lightness`, `#bg-lightness`).\n- **Live WCAG Relative Luminance & Contrast Ratio**: Computes sRGB-linearized relative luminance (`L = 0.2126R + 0.7152G + 0.0722B`) and contrast ratio (`(L1 + 0.05) / (L2 + 0.05)`) live on every change, displaying individual luminance values and the ratio (`1.00 : 1` to `21.00 : 1`).\n- **AA / AAA Pass & Fail Badges**: Evaluates and updates badges live for:\n  - **Normal Text** (`AA >= 4.5:1`, `AAA >= 7.0:1`)\n  - **Large Text** (`AA >= 3.0:1`, `AAA >= 4.5:1`)\n  - **UI Components & Graphics** (`AA >= 3.0:1`)\n- **Swap & 3 Presets**: Includes a Swap button (`#swap-btn`) to invert foreground and background colors, plus three presets (`Notion Ink`: `#37352F` / `#FFFFFF`, `Warm Callout`: `#5C4924` / `#FBF3DB`, and `Slate Dark`: `#E6EDF3` / `#1F242D`).\n- **Live Sample Preview**: Displays 24px regular heading, 16px body copy, 18.67px bold heading, and a bordered UI chip using the active colors.\n\n### Browser Verification\n- Verified `index.html` in headless Chromium at both desktop (`1280\u00d7800`) and mobile (`390\u00d7844`) viewports with `0px` horizontal overflow and zero console/page errors.\n- Tested clicking presets, clicking the Swap button, and dragging the foreground lightness slider to confirm live ratio recalculation and pass/fail badge transitions.",
+      "metrics": {
+        "prompt_tokens": 20268,
+        "completion_tokens": 508
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 115591,
+    "total_completion_tokens": 11522,
+    "total_steps": 9,
+    "elapsed_s": 93.84
+  }
+}
