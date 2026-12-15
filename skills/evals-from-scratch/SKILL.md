@@ -14,7 +14,7 @@ This skill walks through the entire `evals-from-scratch` progression: taking a s
 | `notebooks/01_getting_started.ipynb` | API setup, Gemini Interactions API (`steps`, thinking, server-side state, tools, multimodal), first single-shot `index.html` |
 | `notebooks/02_first_agent.ipynb` | Minimal `while True` coding agent (`read_file`, `write_file`, `bash`), designing & logging **ATIF** `trajectory.json` |
 | `notebooks/03_improving_our_agent.ipynb` | Notion-style system prompt (`prompts/notion.txt`), persistent headless Chrome (`browser_open`/`browser_click`/`browser_drag`), multimodal `read_file`, reusable skills |
-| `notebooks/04_sxs_elo_and_judges.ipynb` | Blind SxS voting, standard Elo (`K = 32`), **Gemini Decisions API** (`gemini-decision-1`) `choice`/`score` + swap check, `get_feedback` tool, Goodhart's Law |
+| `notebooks/04_sxs_elo_and_judges.ipynb` | Blind SxS voting, standard Elo (`K = 32`), **Gemini Decisions API** (`gemini-decision-2`) `choice`/`score` + swap check, `get_feedback` tool, Goodhart's Law |
 | `prompts.json` | 5 interactive website tasks (`eggs-guide`, `pourover-timer`, `contrast-checker`, `synth-sequencer`, `camera-exposure`) |
 | `prompts/` | System prompts (`baseline.txt`, `notion.txt`) |
 | `skills/` | Reusable Agent Skills (`web-accessibility/SKILL.md`, `evals-from-scratch/SKILL.md`) |
@@ -63,7 +63,7 @@ This skill walks through the entire `evals-from-scratch` progression: taking a s
 - **Standard Elo (`K = 32`, start `1000`)**:
   - `expected_a = 1 / (1 + 10 ** ((rb - ra) / 400))`
   - `delta = K * (score_a - expected_a)` (±16 points per win for equal players — clean, interpretable, scales to 3+ configs).
-- **Gemini Decisions API (`client.decisions.create(api_version="v1beta", model="gemini-decision-1")`)**:
+- **Gemini Decisions API (`client.decisions.create(api_version="v1beta", model="gemini-decision-2")`)**:
   - Evaluates structured questions against a shared text/image prefix with **0 output tokens** and calibrated probabilities:
     - `type: "choice"` (`criteria: dict[str, str]`) → `ChoiceAnswer(choice, confidence, probabilities)`
     - `type: "score"` (`criteria: list[str]` ordered worst → best) → `ScoreAnswer(score, most_likely_level, variance, legend, probabilities)` where `score` is the probability-weighted expected value.
