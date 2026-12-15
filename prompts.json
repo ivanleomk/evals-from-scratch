@@ -1,0 +1,27 @@
+[
+  {
+    "id": "eggs-guide",
+    "title": "Cooking Eggs Guide",
+    "prompt": "Build a single-page interactive website in `index.html` that teaches someone how to cook eggs four ways: soft-boiled, poached, scrambled, and French omelette. Include times, temperatures, technique notes, and a working interactive countdown timer with presets for each method."
+  },
+  {
+    "id": "pourover-timer",
+    "title": "Pour-Over Coffee Timer",
+    "prompt": "Build a single-page pour-over coffee brew calculator and step-by-step timer in `index.html`. Let the user adjust coffee weight (in grams) and ratio (1:15 to 1:17), compute bloom water and total water live, and step through a live timer (Bloom -> First Pour -> Second Pour -> Drawdown)."
+  },
+  {
+    "id": "contrast-checker",
+    "title": "WCAG Contrast Checker",
+    "prompt": "Build a single-page WCAG color contrast checker in `index.html`. Let the user pick or type foreground and background hex colors, compute the WCAG relative luminance contrast ratio live, show AA/AAA pass/fail badges for normal and large text, and include a swap button plus 3 presets."
+  },
+  {
+    "id": "synth-sequencer",
+    "title": "8-Step Drum Sequencer",
+    "prompt": "Build a single-page 8-step Web Audio synthesizer and drum sequencer in `index.html`. Include 4 sound rows (Kick, Snare, Hi-Hat, Bass), clickable step toggles, a live BPM slider, Play/Stop button, and 2 built-in rhythm presets that synthesize real sound with the Web Audio API."
+  },
+  {
+    "id": "camera-exposure",
+    "title": "Exposure Triangle Simulator",
+    "prompt": "Build a single-page interactive camera exposure triangle simulator in `index.html`. Let the user adjust Aperture (f/1.4 to f/16), Shutter Speed (1/2000s to 1/15s), and ISO (100 to 6400) and see live EV meter feedback plus visual previews of depth-of-field blur, motion blur, and noise."
+  }
+]

@@ -17,13 +17,20 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from google.genai import Client
 from rich.console import Console
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from config import DEFAULT_MODEL, ROOT_DIR, estimate_cost_usd, extract_usage, get_task, load_system_prompt
+from config import (
+    DEFAULT_MODEL,
+    ROOT_DIR,
+    estimate_cost_usd,
+    extract_usage,
+    get_gemini_client,
+    get_task,
+    load_system_prompt,
+)
 from browser_tool import RolloutBrowser
 
 console = Console()
@@ -193,7 +200,7 @@ def run_agent(
         else ""
     )
 
-    client = Client()
+    client = get_gemini_client()
     next_input: Any = (
         f"{system_prompt}{skill_block}\n\n"
         f"Use your tools to write `index.html` in the current workspace.{browser_hint}\n\n"

@@ -17,13 +17,12 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from google.genai import Client
 from pydantic import BaseModel
 from rich.console import Console
 from rich.table import Table
 
 from browser_tool import RolloutBrowser
-from config import ROOT_DIR
+from config import ROOT_DIR, get_gemini_client
 
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "gemini-3.8-flash")
 console = Console()
@@ -98,7 +97,7 @@ def _capture_desktop_b64(run_dir: Path) -> str:
 
 def judge_run(run_dir: Path, model: str = JUDGE_MODEL) -> VisualScore:
     b64 = _capture_desktop_b64(run_dir)
-    client = Client()
+    client = get_gemini_client()
     res = client.interactions.create(
         model=model,
         input=[
@@ -119,7 +118,7 @@ def judge_run(run_dir: Path, model: str = JUDGE_MODEL) -> VisualScore:
 def judge_pairwise(left_dir: Path, right_dir: Path, model: str = JUDGE_MODEL) -> PairwiseVerdict:
     left_b64 = _capture_desktop_b64(left_dir)
     right_b64 = _capture_desktop_b64(right_dir)
-    client = Client()
+    client = get_gemini_client()
     res = client.interactions.create(
         model=model,
         input=[

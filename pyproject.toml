@@ -7,8 +7,9 @@ requires-python = ">=3.12"
 dependencies = [
     "google-genai>=1.73.1",
     "openskill>=6.2.0",
-    "playwright>=1.66.0",
+    "playwright>=1.50.0",
     "pydantic>=2.10.0",
+    "python-dotenv>=1.0.0",
     "rich>=14.0.0",
 ]
 
