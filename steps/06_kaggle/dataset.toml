@@ -1,0 +1,20 @@
+[dataset]
+name = "evals-from-scratch/anti-slop-web"
+description = "Interactive single-page web craft tasks evaluating single-shot, agent loops, skills (Three.js), and visual verification."
+version = "0.1.0"
+
+[[dataset.tasks]]
+path = "../04_harbor/tasks/eggs-guide"
+
+[arena]
+rating_model = "openskill.PlackettLuce"
+judge_model = "gemini-3.8-flash"
+swap_check = true
+
+[models]
+# Example sweep across cheap, frontier, and multimodal-assisted models on Kaggle
+candidates = [
+  "gemini-4-hydrogen",
+  "gemini-4-neon",
+  "gemini-3.8-flash",
+]

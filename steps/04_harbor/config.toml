@@ -1,0 +1,14 @@
+benchmark_type = "model"
+
+[harnesses.mini-swe-agent]
+version = "2.4.6"
+models = [
+  "gemini-4-hydrogen:high",
+  "gemini-4-neon:high",
+  "gemini-3.8-flash:high",
+]
+
+[datasets.dev]
+slug = "ileogoogle/evals-from-scratch-benchmark"
+path = "."
+public = false

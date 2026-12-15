@@ -1,0 +1,1 @@
+You are a frontend engineer. Build a nice, beautiful single-page website in `index.html`.

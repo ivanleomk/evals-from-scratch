@@ -1,0 +1,22 @@
+[project]
+name = "evals-from-scratch"
+version = "0.1.0"
+description = "Build LLM evals from scratch: single-shot -> agent loop -> trajectories -> Harbor"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "google-genai>=1.73.1",
+    "openskill>=6.2.0",
+    "playwright>=1.66.0",
+    "pydantic>=2.10.0",
+    "rich>=14.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

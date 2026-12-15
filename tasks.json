@@ -1,0 +1,74 @@
+[
+  {
+    "id": "eggs-guide",
+    "split": "dev",
+    "title": "Cooking Eggs Guide",
+    "prompt": "Build a single-page interactive website in `index.html` that teaches someone how to cook eggs four ways: soft-boiled, poached, scrambled, and French omelette. Include times, temperatures, technique notes, and a working interactive countdown timer with presets for each method.",
+    "required_keywords": ["soft-boiled", "poached", "scrambled", "omelette"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "dev-portfolio",
+    "split": "dev",
+    "title": "Developer Portfolio",
+    "prompt": "Build a single-page personal portfolio website in `index.html` for Maya Lin, a systems engineer who builds SQLite tools and CLI utilities. Include a short bio, 3 projects with descriptions, a filterable writing list (All / Systems / Tooling), and a contact section.",
+    "required_keywords": ["maya lin", "sqlite", "cli", "projects"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "pourover-timer",
+    "split": "dev",
+    "title": "Pour-Over Coffee Timer",
+    "prompt": "Build a single-page pour-over coffee brew calculator and step-by-step timer in `index.html`. Let the user adjust coffee weight (in grams) and ratio (1:15 to 1:17), compute bloom water and total water, and step through a live timer (Bloom -> First Pour -> Second Pour -> Drawdown).",
+    "required_keywords": ["bloom", "ratio", "grams", "water"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "contrast-checker",
+    "split": "test",
+    "title": "WCAG Contrast Checker",
+    "prompt": "Build a single-page WCAG color contrast checker in `index.html`. Let the user pick or type foreground and background hex colors, compute the WCAG relative luminance contrast ratio live, show AA/AAA pass/fail badges for normal and large text, and include a swap button plus 3 presets.",
+    "required_keywords": ["contrast", "wcag", "aa", "aaa"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "sourdough-calc",
+    "split": "test",
+    "title": "Sourdough Baker's Calculator",
+    "prompt": "Build a single-page sourdough baker's percentage calculator and fermentation schedule in `index.html`. Let the user set total flour weight, hydration %, starter %, and salt %, compute exact gram weights live, and show an interactive timeline from Autolyse through Bulk Fermentation, Shaping, and Bake.",
+    "required_keywords": ["hydration", "flour", "starter", "fermentation"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "synth-sequencer",
+    "split": "test",
+    "title": "Step Sequencer",
+    "prompt": "Build a single-page 8-step Web Audio synthesizer / drum sequencer in `index.html`. Include 4 sound rows (Kick, Snare, Hi-Hat, Bass), clickable step toggles, a live BPM slider, Play/Stop button, and 2 built-in rhythm presets that synthesize real sound with the Web Audio API.",
+    "required_keywords": ["kick", "snare", "bpm", "play"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "camera-exposure",
+    "split": "val",
+    "title": "Exposure Triangle Simulator",
+    "prompt": "Build a single-page interactive camera exposure triangle guide in `index.html`. Let the user adjust Aperture (f/1.4 to f/16), Shutter Speed (1/2000s to 1/15s), and ISO (100 to 6400) and see live EV meter feedback plus visual previews of depth-of-field blur, motion blur, and noise.",
+    "required_keywords": ["aperture", "shutter", "iso", "exposure"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "typography-scale",
+    "split": "val",
+    "title": "Modular Type Scale Playground",
+    "prompt": "Build a single-page interactive modular typography scale playground in `index.html`. Let the user adjust base font size, scale ratio (Minor Third, Major Third, Perfect Fourth, Golden Ratio), and live preview text, showing computed px/rem sizes and copyable CSS custom properties.",
+    "required_keywords": ["scale", "ratio", "rem", "css"],
+    "requires_interactivity": true
+  },
+  {
+    "id": "tea-steeping",
+    "split": "val",
+    "title": "Gongfu Tea Steeping Guide",
+    "prompt": "Build a single-page interactive gongfu tea steeping guide and multi-infusion timer in `index.html` covering Green, Oolong, Black, and Pu-erh tea. Show water temperature, leaf-to-water ratio, and a timer that automatically increments steeping duration across infusions 1 through 5.",
+    "required_keywords": ["green", "oolong", "pu-erh", "infusion"],
+    "requires_interactivity": true
+  }
+]
